@@ -183,10 +183,10 @@ NYX Vox форматирует сырой текст с полным сохра�
 brew install --cask AVP-Dev/apps/nyx-vox
 ```
 
-**curl** · [install.sh](https://raw.githubusercontent.com/AVP-Dev/nyx-vox/main/install.sh)
+**curl** · [install.sh](https://raw.githubusercontent.com/AVP-Dev/nyx-vox/main/docs/install.sh)
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/AVP-Dev/nyx-vox/main/install.sh | /bin/bash
+curl -fsSL https://raw.githubusercontent.com/AVP-Dev/nyx-vox/main/docs/install.sh | /bin/bash
 ```
 
 #### Ручная установка через DMG
