@@ -4,13 +4,13 @@
   <p><strong>Premium, Zero-Latency AI Voice Interface for macOS and Windows</strong></p>
 
   <p>
-    <a href="https://nyx-vox.avpdev.com/#download"><img src="https://img.shields.io/github/v/release/AVP-Dev/nyx-vox?label=Download%20(DMG%20%2F%20EXE)&style=for-the-badge&color=orange" alt="Download Latest Release" /></a>
+    <a href="https://apps.avpdev.com/"><img src="https://img.shields.io/github/v/release/AVP-Dev/nyx-vox?label=Download%20(DMG%20%2F%20EXE)&style=for-the-badge&color=orange" alt="Download Latest Release" /></a>
     <img src="https://img.shields.io/badge/Platform-macOS%20%7C%20Windows-black?style=for-the-badge&logo=apple" alt="macOS and Windows" />
     <img src="https://img.shields.io/badge/Rust-2021%20%7C%20Tauri%202.10-orange?style=for-the-badge&logo=rust" alt="Rust Tauri" />
   </p>
 
   <p>
-    <a href="https://nyx-vox.avpdev.com/" target="_blank" rel="noopener noreferrer">🌐 Interactive Landing Page</a> &nbsp;&bull;&nbsp;
+    <a href="https://apps.avpdev.com/" target="_blank" rel="noopener noreferrer">🌐 Interactive Landing Page</a> &nbsp;&bull;&nbsp;
     <a href="./README.ru.md">🇷🇺 Читать на русском</a> &nbsp;&bull;&nbsp;
     <a href="./docs/TECHNICAL.md" target="_blank" rel="noopener noreferrer">⚙️ Technical Specs</a> &nbsp;&bull;&nbsp;
     <a href="./docs/CHANGELOG.md" target="_blank" rel="noopener noreferrer">📝 Changelog</a>
@@ -183,15 +183,15 @@ On Apple Silicon, install with Homebrew or curl. The curl installer checks SHA-2
 brew install --cask AVP-Dev/apps/nyx-vox
 ```
 
-**curl** · [install.sh](https://nyx-vox.avpdev.com/install.sh)
+**curl** · [install.sh](https://raw.githubusercontent.com/AVP-Dev/nyx-vox/main/install.sh)
 
 ```bash
-curl -fsSL https://nyx-vox.avpdev.com/install.sh | /bin/bash
+curl -fsSL https://raw.githubusercontent.com/AVP-Dev/nyx-vox/main/install.sh | /bin/bash
 ```
 
 #### Manual DMG installation
 
-1. **Download**: Grab the latest `.dmg` from the [version picker](https://nyx-vox.avpdev.com/#download) or [GitHub Releases](https://github.com/AVP-Dev/nyx-vox/releases/latest).
+1. **Download**: Grab the latest `.dmg` from the [version picker](https://apps.avpdev.com/) or [GitHub Releases](https://github.com/AVP-Dev/nyx-vox/releases/latest).
 2. **Install**: Open the `.dmg` file and drag **NYX Vox** into your `Applications` folder.
 3. **Launch**: Start NYX Vox from Applications.
 
@@ -208,7 +208,7 @@ Then launch the app again.
 
 ### 🪟 Windows 10 / 11 (x64)
 
-1. **Download**: Grab the latest installer from the [version picker](https://nyx-vox.avpdev.com/#download) or [GitHub Releases](https://github.com/AVP-Dev/nyx-vox/releases/latest):
+1. **Download**: Grab the latest installer from the [version picker](https://apps.avpdev.com/) or [GitHub Releases](https://github.com/AVP-Dev/nyx-vox/releases/latest):
    - **NSIS Setup (`.exe`)**: `NYX.Vox_1.6.1_x64-setup.exe` (Recommended)
    - **MSI Installer (`.msi`)**: `NYX.Vox_1.6.1_x64_en-US.msi`
 2. **Install**: Run the installer and follow the setup wizard. All encrypted keys and settings in `%APPDATA%` are preserved across upgrades.
