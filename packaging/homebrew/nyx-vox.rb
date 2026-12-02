@@ -5,7 +5,7 @@ cask "nyx-vox" do
   url "https://github.com/AVP-Dev/nyx-vox/releases/download/v#{version}/NYX.Vox_#{version}_aarch64.dmg"
   name "NYX Vox"
   desc "AI-assisted voice dictation"
-  homepage "https://github.com/AVP-Dev/nyx-vox"
+  homepage "https://apps.avpdev.com/"
 
   depends_on arch: :arm64
 
