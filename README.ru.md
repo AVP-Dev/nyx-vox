@@ -10,7 +10,7 @@
   </p>
 
   <p>
-    <a href="https://apps.avpdev.com/" target="_blank" rel="noopener noreferrer">🌐 Интерактивный лендинг</a> &nbsp;&bull;&nbsp;
+    <a href="https://apps.avpdev.com/" target="_blank" rel="noopener noreferrer">🌐 Каталог AVP-Dev Apps</a> &nbsp;&bull;&nbsp;
     <a href="./README.md">🇬🇧 Read in English</a> &nbsp;&bull;&nbsp;
     <a href="./docs/TECHNICAL.ru.md" target="_blank" rel="noopener noreferrer">⚙️ Технические детали</a> &nbsp;&bull;&nbsp;
     <a href="./docs/CHANGELOG.ru.md" target="_blank" rel="noopener noreferrer">📝 История изменений</a>
@@ -191,7 +191,7 @@ curl -fsSL https://raw.githubusercontent.com/AVP-Dev/nyx-vox/main/install.sh | /
 
 #### Ручная установка через DMG
 
-1. **Скачивание**: Возьмите свежий `.dmg` в [селекторе версий на сайте](https://apps.avpdev.com/) или на странице [Релизов](https://github.com/AVP-Dev/nyx-vox/releases/latest).
+1. **Скачивание**: Возьмите свежий `.dmg` в [каталоге AVP-Dev Apps](https://apps.avpdev.com/) или на странице [Релизов](https://github.com/AVP-Dev/nyx-vox/releases/latest).
 2. **Установка**: Откройте скачанный `.dmg` и перетащите **NYX Vox** в папку `Applications` (Программы).
 3. **Запуск**: Запустите приложение из папки Программы.
 
@@ -208,7 +208,7 @@ xattr -dr com.apple.quarantine "/Applications/NYX Vox.app"
 
 ### 🪟 Windows 10 / 11 (x64)
 
-1. **Скачивание**: Скачайте актуальный установщик в [селекторе версий на сайте](https://apps.avpdev.com/) или на странице [Релизов](https://github.com/AVP-Dev/nyx-vox/releases/latest):
+1. **Скачивание**: Скачайте актуальный установщик в [каталоге AVP-Dev Apps](https://apps.avpdev.com/) или на странице [Релизов](https://github.com/AVP-Dev/nyx-vox/releases/latest):
    - **NSIS Setup (`.exe`)**: `NYX.Vox_1.6.1_x64-setup.exe` (Рекомендуется)
    - **MSI-пакет (`.msi`)**: `NYX.Vox_1.6.1_x64_en-US.msi`
 2. **Установка**: Запустите файл и следуйте подсказкам мастера установки. Все зашифрованные ключи и настройки в `%APPDATA%` сохраняются при обновлении.
