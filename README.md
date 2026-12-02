@@ -10,7 +10,7 @@
   </p>
 
   <p>
-    <a href="https://apps.avpdev.com/" target="_blank" rel="noopener noreferrer">🌐 Interactive Landing Page</a> &nbsp;&bull;&nbsp;
+    <a href="https://apps.avpdev.com/" target="_blank" rel="noopener noreferrer">🌐 AVP-Dev Apps</a> &nbsp;&bull;&nbsp;
     <a href="./README.ru.md">🇷🇺 Читать на русском</a> &nbsp;&bull;&nbsp;
     <a href="./docs/TECHNICAL.md" target="_blank" rel="noopener noreferrer">⚙️ Technical Specs</a> &nbsp;&bull;&nbsp;
     <a href="./docs/CHANGELOG.md" target="_blank" rel="noopener noreferrer">📝 Changelog</a>
@@ -191,7 +191,7 @@ curl -fsSL https://raw.githubusercontent.com/AVP-Dev/nyx-vox/main/install.sh | /
 
 #### Manual DMG installation
 
-1. **Download**: Grab the latest `.dmg` from the [version picker](https://apps.avpdev.com/) or [GitHub Releases](https://github.com/AVP-Dev/nyx-vox/releases/latest).
+1. **Download**: Grab the latest `.dmg` from the [AVP-Dev Apps directory](https://apps.avpdev.com/) or [GitHub Releases](https://github.com/AVP-Dev/nyx-vox/releases/latest).
 2. **Install**: Open the `.dmg` file and drag **NYX Vox** into your `Applications` folder.
 3. **Launch**: Start NYX Vox from Applications.
 
@@ -208,7 +208,7 @@ Then launch the app again.
 
 ### 🪟 Windows 10 / 11 (x64)
 
-1. **Download**: Grab the latest installer from the [version picker](https://apps.avpdev.com/) or [GitHub Releases](https://github.com/AVP-Dev/nyx-vox/releases/latest):
+1. **Download**: Grab the latest installer from the [AVP-Dev Apps directory](https://apps.avpdev.com/) or [GitHub Releases](https://github.com/AVP-Dev/nyx-vox/releases/latest):
    - **NSIS Setup (`.exe`)**: `NYX.Vox_1.6.1_x64-setup.exe` (Recommended)
    - **MSI Installer (`.msi`)**: `NYX.Vox_1.6.1_x64_en-US.msi`
 2. **Install**: Run the installer and follow the setup wizard. All encrypted keys and settings in `%APPDATA%` are preserved across upgrades.
