@@ -13,7 +13,7 @@ mod transcribe;
 // Re-export public API for backward compatibility
 pub use download::{delete_model, download_model};
 #[allow(unused_imports)]
-pub use model_cache::{preload_model, unload_all_models, unload_model};
+pub use model_cache::{unload_all_models, unload_model};
 #[allow(unused_imports)]
 pub use paths::{get_model_dir, get_model_path, is_model_available};
 pub use recording::{start_recording, stop_recording, RecordingState, SharedState};

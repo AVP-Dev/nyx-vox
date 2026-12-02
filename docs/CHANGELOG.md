@@ -4,6 +4,25 @@
 
 ---
 
+## 📅 Version 1.7.0
+
+### 🧠 Lower Idle Memory Use
+- Whisper models are no longer loaded when the app starts. The selected local model loads on the first Whisper transcription.
+- A background worker releases cached models after five minutes without use. It checks every 30 seconds and skips a model while it is active.
+- Repeated dictation stays warm within the idle window; the first local transcription after launch or unload has a model-loading delay.
+
+## 📅 Version 1.6.3
+
+### 🍎 macOS Stability & Update Recovery
+- Disabled Core ML for whisper-rs on macOS to avoid MTLReportFailure crashes on macOS 27.
+- Reset stale Accessibility permission state before relaunching an in-app update and detect system language on first launch.
+- Clarified fallback update and installer instructions.
+
+## 📅 Version 1.6.2
+
+### 🔄 Native In-App Auto-Updater
+- Added signed in-app updates, a tray update indicator, and an update window with progress, retry, and manual fallback instructions.
+
 ## 📅 Version 1.6.1
 
 ### 🐛 Bug Fixes & Audio Polishing

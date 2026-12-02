@@ -1,9 +1,11 @@
 // whisper/model_cache.rs — Whisper model lifecycle (load, cache, unload)
 //
-// Keeps a cached WhisperContext per model type to avoid re-initializing
-// the Metal/GPU backend on every transcription (~47s cold start).
+// Keeps the active WhisperContext warm during use, then releases it after
+// five idle minutes to reduce memory use while the app runs in the background.
 
-use std::sync::Mutex;
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::sync::{Mutex, OnceLock, TryLockError};
+use std::time::{Duration, Instant};
 use whisper_rs::{
     FullParams, SamplingStrategy, WhisperContext, WhisperContextParameters, WhisperState,
 };
@@ -27,6 +29,100 @@ pub(super) struct WhisperModel {
 static WHISPER_MODEL_SMALL: Mutex<Option<WhisperModel>> = Mutex::new(None);
 static WHISPER_MODEL_MEDIUM: Mutex<Option<WhisperModel>> = Mutex::new(None);
 static WHISPER_MODEL_TURBO: Mutex<Option<WhisperModel>> = Mutex::new(None);
+static SMALL_LAST_USED_MS: AtomicU64 = AtomicU64::new(0);
+static MEDIUM_LAST_USED_MS: AtomicU64 = AtomicU64::new(0);
+static TURBO_LAST_USED_MS: AtomicU64 = AtomicU64::new(0);
+static IDLE_WORKER_STARTED: AtomicBool = AtomicBool::new(false);
+static PROCESS_START: OnceLock<Instant> = OnceLock::new();
+
+const IDLE_UNLOAD_DELAY: Duration = Duration::from_secs(5 * 60);
+const IDLE_WORKER_INTERVAL: Duration = Duration::from_secs(30);
+
+/// Marks the lifetime of a transcription for the idle-unload worker.
+pub(super) struct IdleUnloadGuard {
+    model_type: WhisperModelType,
+}
+
+impl IdleUnloadGuard {
+    pub(super) fn new(model_type: WhisperModelType) -> Self {
+        ensure_idle_worker();
+        last_used_ms(model_type).store(elapsed_ms(), Ordering::SeqCst);
+        Self { model_type }
+    }
+}
+
+impl Drop for IdleUnloadGuard {
+    fn drop(&mut self) {
+        last_used_ms(self.model_type).store(elapsed_ms(), Ordering::SeqCst);
+    }
+}
+
+fn last_used_ms(model_type: WhisperModelType) -> &'static AtomicU64 {
+    match model_type {
+        WhisperModelType::Small => &SMALL_LAST_USED_MS,
+        WhisperModelType::Medium => &MEDIUM_LAST_USED_MS,
+        WhisperModelType::Turbo => &TURBO_LAST_USED_MS,
+    }
+}
+
+fn elapsed_ms() -> u64 {
+    PROCESS_START
+        .get_or_init(Instant::now)
+        .elapsed()
+        .as_millis()
+        .min(u64::MAX as u128) as u64
+}
+
+fn ensure_idle_worker() {
+    if IDLE_WORKER_STARTED.swap(true, Ordering::SeqCst) {
+        return;
+    }
+
+    let spawn_result = std::thread::Builder::new()
+        .name("whisper-idle-unload".to_string())
+        .spawn(|| loop {
+            std::thread::sleep(IDLE_WORKER_INTERVAL);
+            unload_idle_models();
+        });
+    if let Err(error) = spawn_result {
+        IDLE_WORKER_STARTED.store(false, Ordering::SeqCst);
+        log::warn!("Could not start Whisper idle-unload worker: {error}");
+    }
+}
+
+fn unload_idle_models() {
+    for model_type in [
+        WhisperModelType::Small,
+        WhisperModelType::Medium,
+        WhisperModelType::Turbo,
+    ] {
+        unload_if_idle(model_type);
+    }
+}
+
+fn unload_if_idle(model_type: WhisperModelType) {
+    let last_used = last_used_ms(model_type);
+    if is_idle(last_used.load(Ordering::SeqCst)) {
+        match model_mutex(model_type).try_lock() {
+            Ok(mut cached_model) if is_idle(last_used.load(Ordering::SeqCst)) => {
+                if cached_model.take().is_some() {
+                    log::info!(
+                        "Whisper model {:?} unloaded after 5 minutes idle.",
+                        model_type
+                    );
+                }
+            }
+            Ok(_) | Err(TryLockError::WouldBlock) => {}
+            Err(TryLockError::Poisoned(error)) => {
+                log::error!("Failed to acquire model lock for idle unload: {error}");
+            }
+        }
+    }
+}
+
+fn is_idle(last_used: u64) -> bool {
+    last_used > 0 && elapsed_ms().saturating_sub(last_used) >= IDLE_UNLOAD_DELAY.as_millis() as u64
+}
 
 // ── Mutex lookup (deduplicates 3-way match) ─────────────────────────────────
 
@@ -105,25 +201,6 @@ pub(super) fn get_or_load_model(
         log::debug!("Model already cached (load took 0ms)");
     }
     Ok(lock)
-}
-
-/// Preloads the model into the cache (non-blocking, called at app startup).
-#[allow(dead_code)]
-pub fn preload_model(model_type: WhisperModelType) {
-    let mutex = model_mutex(model_type);
-    if let Ok(mut lock) = mutex.lock() {
-        if lock.is_none() {
-            match init_whisper_model(model_type) {
-                Ok(model) => {
-                    *lock = Some(model);
-                    log::info!("Model {:?} preloaded successfully.", model_type);
-                }
-                Err(e) => {
-                    log::error!("Model preload failed for {:?}: {}", model_type, e);
-                }
-            }
-        }
-    }
 }
 
 /// Unloads a single model from memory, freeing GPU resources.

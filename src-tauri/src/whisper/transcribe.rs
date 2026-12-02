@@ -137,6 +137,7 @@ pub(super) fn run_whisper_with_prompt(
     let t0 = std::time::Instant::now();
     log::debug!("Using model: {:?}", model_type);
 
+    let _idle_unload = super::model_cache::IdleUnloadGuard::new(model_type);
     let mut lock = super::model_cache::get_or_load_model(model_type)?;
     let model = lock.as_mut().ok_or("Failed to initialize Whisper model")?;
 
