@@ -183,10 +183,10 @@ On Apple Silicon, install with Homebrew or curl. The curl installer checks SHA-2
 brew install --cask AVP-Dev/apps/nyx-vox
 ```
 
-**curl** · [install.sh](https://raw.githubusercontent.com/AVP-Dev/nyx-vox/main/install.sh)
+**curl** · [install.sh](https://raw.githubusercontent.com/AVP-Dev/nyx-vox/main/docs/install.sh)
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/AVP-Dev/nyx-vox/main/install.sh | /bin/bash
+curl -fsSL https://raw.githubusercontent.com/AVP-Dev/nyx-vox/main/docs/install.sh | /bin/bash
 ```
 
 #### Manual DMG installation
