@@ -4,13 +4,13 @@
   <p><strong>Премиальный голосовой интерфейс с нулевой задержкой для macOS и Windows</strong></p>
 
   <p>
-    <a href="https://nyx-vox.avpdev.com/#download"><img src="https://img.shields.io/github/v/release/AVP-Dev/nyx-vox?label=%D0%A1%D0%BA%D0%B0%D1%87%D0%B0%D1%82%D1%8C%20(DMG%20%2F%20EXE)&style=for-the-badge&color=orange" alt="Скачать свежий релиз" /></a>
+    <a href="https://apps.avpdev.com/"><img src="https://img.shields.io/github/v/release/AVP-Dev/nyx-vox?label=%D0%A1%D0%BA%D0%B0%D1%87%D0%B0%D1%82%D1%8C%20(DMG%20%2F%20EXE)&style=for-the-badge&color=orange" alt="Скачать свежий релиз" /></a>
     <img src="https://img.shields.io/badge/%D0%9F%D0%BB%D0%B0%D1%82%D1%84%D0%BE%D1%80%D0%BC%D1%8B-macOS%20%7C%20Windows-black?style=for-the-badge&logo=apple" alt="macOS и Windows" />
     <img src="https://img.shields.io/badge/Rust-2021%20%7C%20Tauri%202.10-orange?style=for-the-badge&logo=rust" alt="Rust Tauri" />
   </p>
 
   <p>
-    <a href="https://nyx-vox.avpdev.com/" target="_blank" rel="noopener noreferrer">🌐 Интерактивный лендинг</a> &nbsp;&bull;&nbsp;
+    <a href="https://apps.avpdev.com/" target="_blank" rel="noopener noreferrer">🌐 Интерактивный лендинг</a> &nbsp;&bull;&nbsp;
     <a href="./README.md">🇬🇧 Read in English</a> &nbsp;&bull;&nbsp;
     <a href="./docs/TECHNICAL.ru.md" target="_blank" rel="noopener noreferrer">⚙️ Технические детали</a> &nbsp;&bull;&nbsp;
     <a href="./docs/CHANGELOG.ru.md" target="_blank" rel="noopener noreferrer">📝 История изменений</a>
@@ -183,15 +183,15 @@ NYX Vox форматирует сырой текст с полным сохра�
 brew install --cask AVP-Dev/apps/nyx-vox
 ```
 
-**curl** · [install.sh](https://nyx-vox.avpdev.com/install.sh)
+**curl** · [install.sh](https://raw.githubusercontent.com/AVP-Dev/nyx-vox/main/install.sh)
 
 ```bash
-curl -fsSL https://nyx-vox.avpdev.com/install.sh | /bin/bash
+curl -fsSL https://raw.githubusercontent.com/AVP-Dev/nyx-vox/main/install.sh | /bin/bash
 ```
 
 #### Ручная установка через DMG
 
-1. **Скачивание**: Возьмите свежий `.dmg` в [селекторе версий на сайте](https://nyx-vox.avpdev.com/#download) или на странице [Релизов](https://github.com/AVP-Dev/nyx-vox/releases/latest).
+1. **Скачивание**: Возьмите свежий `.dmg` в [селекторе версий на сайте](https://apps.avpdev.com/) или на странице [Релизов](https://github.com/AVP-Dev/nyx-vox/releases/latest).
 2. **Установка**: Откройте скачанный `.dmg` и перетащите **NYX Vox** в папку `Applications` (Программы).
 3. **Запуск**: Запустите приложение из папки Программы.
 
@@ -208,7 +208,7 @@ xattr -dr com.apple.quarantine "/Applications/NYX Vox.app"
 
 ### 🪟 Windows 10 / 11 (x64)
 
-1. **Скачивание**: Скачайте актуальный установщик в [селекторе версий на сайте](https://nyx-vox.avpdev.com/#download) или на странице [Релизов](https://github.com/AVP-Dev/nyx-vox/releases/latest):
+1. **Скачивание**: Скачайте актуальный установщик в [селекторе версий на сайте](https://apps.avpdev.com/) или на странице [Релизов](https://github.com/AVP-Dev/nyx-vox/releases/latest):
    - **NSIS Setup (`.exe`)**: `NYX.Vox_1.6.1_x64-setup.exe` (Рекомендуется)
    - **MSI-пакет (`.msi`)**: `NYX.Vox_1.6.1_x64_en-US.msi`
 2. **Установка**: Запустите файл и следуйте подсказкам мастера установки. Все зашифрованные ключи и настройки в `%APPDATA%` сохраняются при обновлении.
