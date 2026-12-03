@@ -16,6 +16,4 @@ Welcome to the internal documentation for NYX Vox.
 - [_reports/](_reports/) - Point-in-time audit reports (local, gitignored).
 
 ## 🚀 Versioning Policy
-We follow semantic versioning with `-beta` suffices for testing releases.
-Current Stable Branch: `main` (v1.5.0)
-Dev Branch: `dev` (v1.5.0)
+We follow semantic versioning with a `-beta` suffix for testing releases. Development happens on `dev`, and stable changes are merged into `main`. See [GitHub Releases](https://github.com/AVP-Dev/nyx-vox/releases/latest) for the latest published version and [the tag index](tags/README.md) for release notes.

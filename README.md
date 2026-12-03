@@ -127,7 +127,8 @@ NYX Vox formats raw transcriptions with zero rewriting, preserving your exact wo
 - 🚀 **Native macOS & Windows HID Auto-Paste**: Direct text injection via Accessibility API (macOS) or Win32 API (Windows) into the active window.
 - 🖥️ **Smart Window & Tray Management**: Click tray icon to toggle show/hide, auto-restore from minimized state, and screen boundary clamping.
 - 🔒 **Encrypted Key Vault**: API keys are locally encrypted with AES-256-GCM using unique hardware fingerprints (HWID).
-- 🫧 **Compact Bubble Mode**: Sits as a minimalist circular mic bubble next to the menu bar when idle.
+- 🫧 **Compact Bubble Mode** — A 36×36 control for idle, recording, and processing. The recording waveform stays flat in silence and rises with the input level.
+- **Collapsible Settings sidebar** — Icons by default, full labels on hover or keyboard focus.
 - 📂 **Local Searchable History**: Retain and search previous voice notes with duration, timestamp, and model badges.
 - 🔇 **Anti-Hallucination Guard**: Automatic acoustic silence trimming (`trim_silence`) and media auto-pause during dictation.
 
@@ -193,7 +194,7 @@ curl -fsSL https://raw.githubusercontent.com/AVP-Dev/nyx-vox/main/docs/install.s
 
 1. **Download**: Grab the latest `.dmg` from the [AVP-Dev Apps directory](https://apps.avpdev.com/) or [GitHub Releases](https://github.com/AVP-Dev/nyx-vox/releases/latest).
 2. **Install**: Open the `.dmg` file and drag **NYX Vox** into your `Applications` folder.
-3. **Launch**: Start NYX Vox from Applications.
+3. **Launch**: Start NYX Vox from Applications. After replacing a build, macOS may ask for Microphone and Accessibility permissions again. Grant them to the copy you launch from Applications.
 
 #### 🛠️ Troubleshooting: macOS "App is damaged" Warning
 Because NYX Vox is an open-source tool without a paid Apple Developer subscription, macOS Gatekeeper may flag it on first run. Open **Terminal** and run:
@@ -271,7 +272,7 @@ NYX Vox is tailored for maximum performance on both desktop operating systems:
 - [x] 100% Verbatim AI formatting (Gemini, DeepSeek, Qwen, Groq, GigaChat)
 - [x] Custom AI model ID and STT slots (including NVIDIA Function ID)
 - [x] Smart VAD silence auto-stop (3.0s – 15.0s) & Noise Gate calibration
-- [x] Glassmorphism UI & Compact Bubble idle mode
+- [x] Compact Bubble Mode for idle, recording, and processing
 - [x] Native HID Auto-Paste into active window
 - [x] AES-256-GCM hardware-bound API key vault
 - [x] Searchable local dictation history
