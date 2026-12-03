@@ -11,6 +11,7 @@ import { listen } from '@tauri-apps/api/event';
 import { DICTIONARY } from './settings/translations';
 export { DICTIONARY as CONTENT };
 import { SidebarItem } from './settings/Common';
+import styles from './SettingsPanel.module.css';
 import { GeneralTab } from './settings/GeneralTab';
 import { EnginesTab, type EngineHelp } from './settings/EnginesTab';
 import { KeysTab } from './settings/KeysTab';
@@ -59,7 +60,7 @@ const ENGINE_HELP: Record<string, Record<string, EngineHelpItem>> = {
 interface SettingsPanelProps {
     onClose: () => void;
     lang: string;
-    setLang: (l: 'ru' | 'en') => void;
+    onLanguageToggle: () => void;
     autoPaste: boolean;
     clearOnPaste: boolean;
     startMinimized: boolean;
@@ -90,7 +91,7 @@ interface SettingsPanelProps {
 }
 
 export const SettingsPanel: React.FC<SettingsPanelProps> = ({ 
-    onClose, lang, setLang, 
+    onClose, lang, onLanguageToggle,
     autoPaste, clearOnPaste, startMinimized, 
     onToggleAutoPaste, onToggleClearOnPaste, onToggleStartMinimized, 
     alwaysOnTop, onToggleAlwaysOnTop,
@@ -193,9 +194,6 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
     useEffect(() => {
         const loadSettings = async () => {
             try {
-                const savedLang = await invoke<string>('get_app_language');
-                if (savedLang) setLang(savedLang as 'ru' | 'en');
-
                 const wm = await invoke<'small' | 'medium' | 'turbo'>('get_whisper_model_type'); setWhisperModel(wm);
 
                 const services = ['deepgram', 'groq', 'gemini', 'qwen', 'deepseek', 'gigachat', 'elevenlabs', 'azure_speech', 'speechmatics', 'nvidia'] as const;
@@ -256,7 +254,7 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
             unlisten.then(f => f());
             unlistenNemotron.then(f => f());
         };
-    }, [setLang]);
+    }, []);
 
     const checkModelAvailability = async () => {
         const avail = await invoke<boolean>('check_model_available');
@@ -436,54 +434,50 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
             initial={{ opacity: 0 }} 
             animate={{ opacity: 1, transition: { duration: 0.3 } }} 
             exit={{ opacity: 0, transition: { duration: 0.2 } }}
-            className="w-full h-full bg-panel border border-subtle rounded-[32px] overflow-hidden flex flex-col relative z-10"
+            className={`w-full h-full bg-panel border border-subtle rounded-xl overflow-hidden grid relative ${styles.layout}`}
         >
                 {/* Header Section */}
-                <div className="shrink-0 pt-5 pb-3 px-5 flex flex-col gap-4 bg-gradient-to-b from-white/[0.02] to-transparent border-b border-white/[0.03]">
-                    <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 rounded-2xl bg-surface flex items-center justify-center border border-subtle shadow-[inset_0_1px_1px_rgba(255,255,255,0.1)]">
-                                <SettingsIcon className="w-5 h-5 text-white/70" />
-                            </div>
-                            <div>
-                                <h2 className="text-[17px] font-black text-white tracking-tight leading-none">{c.ui.settings}</h2>
-                                <div className="flex items-center gap-2 mt-2">
-                                    <span className="text-[10px] font-bold text-white/30 uppercase tracking-[0.15em] bg-surface px-2 py-0.5 rounded-md border border-subtle">{sttMode}</span>
-                                    <span className="w-1 h-1 rounded-full bg-surface-hover" />
-                                    <span className="text-[10px] font-bold text-white/30 uppercase tracking-[0.15em] bg-surface px-2 py-0.5 rounded-md border border-subtle">{formattingMode}</span>
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <div className="flex items-center gap-2.5">
-                             <button 
-                                onClick={() => setLang(lang === 'ru' ? 'en' : 'ru')} 
-                                className="flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-surface border border-subtle text-muted hover:text-primary hover:bg-surface-hover transition-all text-xs font-bold"
-                            >
-                                <Globe className="w-4 h-4" />
-                                {lang.toUpperCase()}
-                            </button>
-                            <button 
-                                onClick={onClose} 
-                                className="w-10 h-10 flex items-center justify-center rounded-2xl bg-surface border border-subtle hover:bg-red-500/20 hover:border-red-500/30 text-white/30 hover:text-red-400 transition-all group"
-                            >
-                                <X className="w-5 h-5 group-hover:rotate-90 transition-transform duration-300" />
-                            </button>
-                        </div>
+                <aside data-settings-sidebar aria-labelledby="settings-heading" className="flex min-w-0 min-h-0 flex-col gap-4 overflow-x-hidden overflow-y-auto bg-sidebar border-r border-subtle px-2 py-4">
+                    <div className="flex items-center gap-2 min-w-0 px-1.5">
+                        <span className="size-7 shrink-0 rounded-md bg-surface border border-subtle grid place-items-center text-[10px] font-bold text-accent-ember">NV</span>
+                        <h2 id="settings-heading" data-sidebar-label className="text-[15px] font-semibold text-primary whitespace-nowrap">{c.ui.settings}</h2>
+                        <span data-sidebar-label className="ml-auto font-mono text-[10px] text-muted shrink-0">v{APP_VERSION}</span>
                     </div>
 
                     {/* Navigation Tabs */}
-                    <nav className="p-1 bg-white/2 border border-subtle rounded-[22px] grid grid-cols-5 gap-1">
+                    <nav className="flex flex-col gap-1">
                         <SidebarItem id="general" active={tab === 'general'} icon={SettingsIcon} label={c.settings.behavior} onClick={setTab} />
-                        <SidebarItem id="engines" active={tab === 'engines'} icon={Cpu} label={c.ui.engine} onClick={setTab} color="text-amber-400" />
-                        <SidebarItem id="keys" active={tab === 'keys'} icon={Key} label={c.settings.apiKeysTitle} onClick={setTab} color="text-sky-400" />
-                        <SidebarItem id="history" active={tab === 'history'} icon={HistoryIcon} label={c.ui.history} onClick={setTab} color="text-emerald-400" />
-                        <SidebarItem id="info" active={tab === 'info'} icon={Info} label={c.ui.about} onClick={setTab} color="text-purple-400" />
+                        <SidebarItem id="engines" active={tab === 'engines'} icon={Cpu} label={c.ui.engine} onClick={setTab} color="text-accent-ember" />
+                        <SidebarItem id="keys" active={tab === 'keys'} icon={Key} label={c.settings.apiKeysTitle} onClick={setTab} color="text-accent-blue" />
+                        <SidebarItem id="history" active={tab === 'history'} icon={HistoryIcon} label={c.ui.history} onClick={setTab} color="text-success-text" />
+                        <SidebarItem id="info" active={tab === 'info'} icon={Info} label={c.ui.about} onClick={setTab} color="text-accent-ember" />
                     </nav>
-                </div>
+                    <div data-sidebar-label className="mt-auto w-max max-w-full rounded-lg bg-surface-inset border border-subtle p-3 flex gap-2 font-mono text-xs text-muted whitespace-nowrap">
+                        <span>{sttMode}</span>
+                        <span>{formattingMode}</span>
+                    </div>
+                </aside>
 
                 {/* Content Area */}
-                <div className="flex-1 overflow-hidden flex flex-col relative">
+                <div className="min-w-0 min-h-0 overflow-hidden flex flex-col">
+                    <header data-tauri-drag-region className="shrink-0 flex items-center justify-between gap-2 px-4 pt-4">
+                        <h3 className="text-[15px] font-semibold">
+                            {{ general: c.settings.behavior, engines: c.ui.engine, keys: c.settings.apiKeysTitle, history: c.ui.history, info: c.ui.about }[tab]}
+                        </h3>
+                        <div className="flex items-center gap-2 shrink-0">
+                            <button
+                                type="button"
+                                onClick={onLanguageToggle}
+                                className="flex items-center gap-1.5 px-2 py-1 rounded-sm bg-surface border border-subtle hover:bg-surface-hover font-mono text-xs text-accent-ember"
+                            >
+                                <Globe className="size-3" />
+                                {lang.toUpperCase()}
+                            </button>
+                            <button type="button" onClick={onClose} aria-label={c.ui.close} className="window-icon">
+                                <X size={14} />
+                            </button>
+                        </div>
+                    </header>
                     <div className="flex-1 overflow-y-auto px-4 py-5 custom-scrollbar scroll-smooth">
                         <div className="max-w-2xl mx-auto">
                             <AnimatePresence mode="wait">
@@ -559,9 +553,6 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
                         </div>
                     </div>
                     
-                    {/* Subtle Top/Bottom Shadows for Content Area */}
-                    <div className="absolute top-0 inset-x-0 h-4 bg-gradient-to-b from-[#18181B] to-transparent pointer-events-none z-10" />
-                    <div className="absolute bottom-0 inset-x-0 h-8 bg-gradient-to-t from-[#18181B] to-transparent pointer-events-none z-10" />
                 </div>
 
                 {/* Toast Notifications */}

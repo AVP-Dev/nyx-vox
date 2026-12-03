@@ -8,9 +8,12 @@ import { QuickMenu } from '@/components/QuickMenu';
 import { WaveformVisualizer } from '@/components/WaveformVisualizer';
 import { useStore } from '@/store/useStore';
 import { splitCommittedAndDraft } from '@/lib/text';
+import { DICTIONARY } from '@/components/settings/translations';
 import type { Phase, FormattingMode, AppLanguage } from '@/lib/types';
 
 export interface HeaderBarProps {
+    compactPill: boolean;
+    card: boolean;
     phase: Phase;
     isRec: boolean;
     isProc: boolean;
@@ -39,7 +42,7 @@ export interface HeaderBarProps {
 
 export function HeaderBar(props: HeaderBarProps) {
     const {
-        phase, isRec, isProc, isIdle, isOverlay,
+        compactPill, card, phase, isRec, isProc, isIdle, isOverlay,
         aiStatus, formattingStatus, lang, sttMode,
         formattingMode, lastActiveFormatting,
         showQuickMenu, transcriptText, autoPaste,
@@ -77,77 +80,98 @@ export function HeaderBar(props: HeaderBarProps) {
         }
     }, [transcriptText, scrollRef]);
 
+    const labels = DICTIONARY[lang].ui;
+    const micLabel = isRec ? labels.stopRecording : labels.startRecording;
+    const triggerMic = () => void (isIdle ? onTriggerStart() : onTriggerStop());
+
+    if (compactPill) {
+        const busy = !isIdle && !isRec;
+        return (
+            <button
+                type="button"
+                aria-label={busy ? (isProc ? labels.cancelProcessing : labels.close) : micLabel}
+                title={busy ? aiStatus || labels.processing : micLabel}
+                onClick={busy ? handleCancel : triggerMic}
+                onKeyDown={event => {
+                    if (isRec && event.key === 'Escape') void handleCancel();
+                }}
+                className={`w-full h-full rounded-full border-2 grid place-items-center bg-panel text-primary ${isRec ? 'border-recording' : busy ? 'border-accent-blue' : 'border-accent-ember hover:bg-surface'}`}
+            >
+                {isRec ? <WaveformVisualizer isActive compact sttMode={sttMode} /> : busy
+                    ? <span aria-hidden className="flex items-center gap-1 motion-safe:animate-pulse">
+                        <span className="size-1 rounded-full bg-accent-blue" />
+                        <span className="size-1 rounded-full bg-accent-ember" />
+                        <span className="size-1 rounded-full bg-accent-blue" />
+                    </span>
+                    : <Mic aria-hidden size={16} />}
+            </button>
+        );
+    }
+
     return (
-        <div data-tauri-drag-region className="flex items-center h-10 w-full relative px-2 shrink-0 cursor-default">
-            {/* Left: Mic Button */}
-            <div className="absolute left-2 top-0 bottom-0 flex items-center z-20">
-                <motion.button
-                    onMouseDown={(e) => { e.stopPropagation(); void (isIdle ? onTriggerStart() : onTriggerStop()); }}
-                    className={`rounded-full flex items-center justify-center transition-all duration-300 w-8 h-8 ${isRec ? 'bg-red-500 text-white animate-pulse shadow-[0_0_12px_rgba(239,68,68,0.5)]' : 'bg-white/5 hover:bg-white/10 text-white/50 hover:text-white'}`}
-                >
-                    {isRec ? <div className="w-2.5 h-2.5 bg-white rounded-sm" /> : <Mic size={14} />}
-                </motion.button>
-            </div>
+        <>
+        <div data-tauri-drag-region className={`flex items-center gap-2 w-full shrink-0 cursor-default ${card ? 'h-8' : 'h-12 px-2'}`}>
+            <button
+                type="button"
+                aria-label={micLabel}
+                onClick={triggerMic}
+                className={isRec ? 'size-8 shrink-0 grid place-items-center rounded-full bg-recording text-primary' : 'window-icon'}
+            >
+                {isRec ? <span className="w-2.5 h-2.5 bg-primary rounded-xs" /> : <Mic size={16} />}
+            </button>
 
             {/* Center: Status / Live Speech Stream Display */}
-            <div data-tauri-drag-region className={`flex-1 flex items-center h-full ${!liveStreamPreview ? 'mx-6' : 'mx-8'} overflow-hidden pointer-events-none`}>
-                <AnimatePresence mode="wait">
+            <div data-tauri-drag-region className="flex-1 min-w-0 flex items-center h-full overflow-hidden pointer-events-none">
                     {isRec || isProc || (autoPaste && phase === 'result' && !isOverlay) ? (
                         <motion.div key="rec-lbl" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="w-full overflow-hidden flex items-center">
                             <div
                                 ref={scrollRef}
-                                className="w-full overflow-hidden whitespace-nowrap text-[12px] text-white/90 font-medium tracking-tight flex items-center scroll-smooth [mask-image:linear-gradient(to_right,transparent_0%,black_16px,black_100%)]"
+                                className="w-full overflow-hidden whitespace-nowrap text-[12px] text-primary font-medium tracking-tight flex items-center"
                             >
                                 {isRec ? (
                                     !liveStreamPreview ? (
                                         <div className="w-full flex justify-center items-center">
-                                            <WaveformVisualizer isActive={isRec} />
+                                            <WaveformVisualizer isActive={isRec} sttMode={sttMode} />
                                         </div>
                                     ) : transcriptText ? (
                                         (() => {
                                             const { committed, draft } = splitCommittedAndDraft(transcriptText);
                                             return (
-                                                <div className="flex items-center gap-1 min-w-full justify-end pr-1">
-                                                    {committed && <span className="text-white/95 font-medium">{committed}&nbsp;</span>}
-                                                    {draft && <span className="text-white/70 italic transition-all duration-150">{draft}</span>}
-                                                    <span className="inline-block w-1.5 h-3.5 bg-red-500 rounded-full animate-pulse shrink-0 ml-0.5" />
+                                                <div className="flex items-center gap-1 w-max min-w-full pr-1">
+                                                    {committed && <span className="text-primary font-medium">{committed}&nbsp;</span>}
+                                                    {draft && <span className="text-muted italic transition-all duration-150">{draft}</span>}
+                                                    <span className="inline-block w-1.5 h-3.5 bg-recording rounded-full animate-pulse shrink-0 ml-0.5" />
                                                 </div>
                                             );
                                         })()
                                     ) : (
                                         <div className="w-full flex justify-center">
-                                            <span className="text-white/30 text-[11px] font-mono tracking-widest animate-pulse">● ● ●</span>
+                                            <span className="text-muted text-[11px] font-mono tracking-widest animate-pulse">● ● ●</span>
                                         </div>
                                     )
                                 ) : (
-                                    <div className="w-full flex justify-center items-center gap-1.5 text-[11px] text-white/80 font-bold whitespace-nowrap">
-                                        <span className="truncate">{aiStatus || (lang === 'ru' ? 'Обработка...' : 'Processing...')}</span>
-                                        <div className="w-1.5 h-1.5 rounded-full bg-orange-500 animate-pulse shrink-0" />
+                                    <div className="w-full flex justify-center items-center gap-1.5 text-[11px] text-primary font-bold whitespace-nowrap">
+                                        <span className="truncate">{aiStatus || labels.processing}</span>
+                                        <div className="w-1.5 h-1.5 rounded-full bg-accent-ember animate-pulse shrink-0" />
                                     </div>
                                 )}
                             </div>
                         </motion.div>
-                    ) : (phase === 'result' || isProc) ? (
-                        <motion.div key="res-lbl" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex items-center gap-2">
-                            <div className={`w-1.5 h-1.5 rounded-full ${aiStatus.toLowerCase().includes("ошибка") || aiStatus.toLowerCase().includes("error") ? "bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.4)]" : "bg-orange-500 shadow-[0_0_8px_rgba(249,115,22,0.4)]"} ${isProc ? "animate-bounce" : ""}`} />
-                            <div className="flex items-center gap-2">
-                                <span className="text-[10px] font-black uppercase tracking-[0.14em] text-white/40 select-none">
-                                    {aiStatus.toLowerCase().includes("ошибка") || aiStatus.toLowerCase().includes("error")
-                                        ? (lang === "ru" ? `ОШИБКА: ${aiStatus.replace(/Ошибка:? ?/i, "")}` : `ERROR: ${aiStatus.replace(/Error:? ?/i, "")}`)
-                                        : isProc
-                                            ? (aiStatus || (lang === 'ru' ? 'ИИ-агент работает...' : 'AI-agent is working...'))
-                                            : (lang === 'ru' ? 'РЕЗУЛЬТАТ' : 'RESULT')
-                                    }
-                                </span>
+                    ) : (phase === 'result') ? (
+                        <motion.div key="res-lbl" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex items-center gap-2 min-w-0">
+                            <span className="size-2 rounded-full bg-accent-ember shrink-0" />
+                            <div className="flex items-center gap-2 min-w-0">
+                                <span className="text-xs font-semibold text-primary whitespace-nowrap">{labels.result}</span>
+                                {aiStatus && <span role="status" title={aiStatus} className="min-w-0 truncate text-xs text-muted">{aiStatus}</span>}
                                 {formattingStatus?.startsWith('error') && (
                                     <motion.div
                                         initial={{ opacity: 0 }}
                                         animate={{ opacity: [0.7, 1, 0.7] }}
                                         transition={{ opacity: { duration: 3, repeat: Infinity, ease: "easeInOut" } }}
-                                        className="flex items-center gap-1 px-2 py-0.5 rounded-md bg-red-500/10 border border-red-500/20 shadow-[0_0_10px_rgba(239,68,68,0.05)] h-[18px]"
+                                        className="flex items-center gap-1 px-2 py-0.5 rounded-md bg-recording/10 border border-red-500/20 shadow-[0_0_10px_rgba(239,68,68,0.05)] h-[18px]"
                                     >
-                                        <span className="text-[9px] font-bold text-red-500 uppercase tracking-wider flex items-center leading-none">
-                                            {lang === 'ru' ? 'AI-ОШИБКА' : 'AI-ERROR'}
+                                        <span className="text-[9px] font-bold text-danger-text uppercase tracking-wider flex items-center leading-none">
+                                            {labels.aiError}
                                             <span className="ml-1 opacity-60 font-medium whitespace-nowrap">({formattingStatus.split(':')[1] || 'Err'})</span>
                                         </span>
                                     </motion.div>
@@ -156,50 +180,51 @@ export function HeaderBar(props: HeaderBarProps) {
                         </motion.div>
                     ) : phase === 'editing' ? (
                         <motion.div key="edit-lbl" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex items-center gap-2">
-                            <div className="w-1.5 h-1.5 rounded-full bg-cyan-500 shadow-[0_0_8px_rgba(6,182,212,0.4)]" />
-                            <span className="text-[10px] font-black uppercase tracking-[0.14em] text-white/40 select-none">
-                                {lang === 'ru' ? 'РЕДАКТОР' : 'EDITOR'}
+                            <div className="w-1.5 h-1.5 rounded-full bg-accent-blue shadow-[0_0_8px_rgba(6,182,212,0.4)]" />
+                            <span className="text-xs font-semibold text-primary whitespace-nowrap">
+                                {labels.editor}
                             </span>
                         </motion.div>
                     ) : null}
-                </AnimatePresence>
             </div>
 
+            {isRec && liveStreamPreview && (
+                <span className="shrink-0 rounded-sm bg-surface border border-subtle text-danger-text px-2 py-1 text-[10px] leading-[14px] font-bold uppercase">
+                    {labels.live}
+                </span>
+            )}
+
             {/* Right: Close Button or NV Logo + Quick Menu Trigger */}
-            <div className="absolute right-2 top-0 bottom-0 flex items-center h-full z-20">
                 {!isIdle ? (
-                    <motion.button
-                        onMouseDown={(e) => { e.stopPropagation(); handleCancel(); }}
-                        initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.8 }}
-                        className="w-8 h-8 rounded-full flex items-center justify-center bg-white/5 hover:bg-white/10 text-white/50 hover:text-white transition-all"
-                    >
+                    <button type="button" aria-label={labels.close} onClick={handleCancel} className="window-icon">
                         <X size={14} />
-                    </motion.button>
+                    </button>
                 ) : (
-                    <motion.div
-                        onMouseDown={(e) => { e.stopPropagation(); onSetShowQuickMenu(!showQuickMenu); }}
-                        className={`flex items-center gap-2 px-2.5 py-1.5 rounded-full bg-white/4 border border-white/5 transition-all cursor-pointer active:scale-95 hover:bg-white/10 ${showQuickMenu ? 'bg-white/10 border-orange-500/30' : ''}`}
+                    <button
+                        type="button"
+                        aria-label={labels.menu}
+                        aria-expanded={showQuickMenu}
+                        onClick={() => onSetShowQuickMenu(!showQuickMenu)}
+                        className="flex items-center gap-2 px-2 py-1 rounded-full bg-surface hover:bg-surface-hover border border-accent-ember shrink-0"
                     >
-                        <div className="w-5 h-5 rounded-full flex items-center justify-center shrink-0 border bg-gradient-to-br from-orange-500/20 to-orange-600/10 border-orange-500/20">
-                            <span className="text-[9px] font-black tracking-tighter select-none text-orange-500">NV</span>
-                        </div>
+                        <span className="text-[10px] font-bold text-accent-ember">NV</span>
 
                         <AnimatePresence mode="wait">
                             {showQuickMenu ? (
                                 <motion.span
                                     key="menu-lbl" initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }}
-                                    className="text-[10px] font-black text-orange-500 tracking-[0.1em] whitespace-nowrap uppercase"
+                                    className="text-[10px] font-black text-accent-ember tracking-[0.1em] whitespace-nowrap uppercase"
                                 >
-                                    {lang === 'ru' ? 'МЕНЮ' : 'MENU'}
+                                    {labels.menu}
                                 </motion.span>
                             ) : (
                                 <motion.div key="idle-dots" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex gap-1.5 items-center">
-                                    <div className={`w-1.5 h-1.5 rounded-full ${sttMode === 'whisper' ? 'bg-emerald-400' : 'bg-orange-400'}`} />
-                                    <div className={`w-1.5 h-1.5 rounded-full ${formattingMode !== 'none' ? 'bg-cyan-400' : 'bg-white/5'}`} />
+                                    <div className={`w-1.5 h-1.5 rounded-full ${sttMode === 'whisper' ? 'bg-success-text' : 'bg-orange-400'}`} />
+                                    <div className={`w-1.5 h-1.5 rounded-full ${formattingMode !== 'none' ? 'bg-accent-blue' : 'bg-strong'}`} />
                                 </motion.div>
                             )}
                         </AnimatePresence>
-                    </motion.div>
+                    </button>
                 )}
             </div>
 
@@ -215,6 +240,6 @@ export function HeaderBar(props: HeaderBarProps) {
                 onOpenSettings={() => { onSetShowSettings(true); onSetShowQuickMenu(false); }}
                 onClose={() => onSetShowQuickMenu(false)}
             />
-        </div>
+        </>
     );
 }

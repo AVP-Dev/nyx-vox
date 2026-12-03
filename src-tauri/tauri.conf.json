@@ -1,7 +1,7 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "NYX Vox",
-  "version": "1.7.0",
+  "version": "1.7.1",
   "identifier": "com.nyx.vox2",
   "build": {
     "frontendDist": "../out",
@@ -15,10 +15,10 @@
       {
         "label": "main",
         "title": "NYX Vox",
-        "width": 150,
+        "width": 168,
         "height": 48,
-        "minWidth": 64,
-        "minHeight": 48,
+        "minWidth": 36,
+        "minHeight": 36,
         "maxWidth": 800,
         "resizable": false,
         "fullscreen": false,

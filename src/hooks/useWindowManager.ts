@@ -25,40 +25,46 @@ export function useWindowManager(opts: UseWindowManagerOptions) {
     const lastPos = useRef<{ x: number; y: number } | null>(null);
     const lastApplied = useRef<{ w: number; h: number; onTop: boolean } | null>(null);
 
+    const pendingResize = useRef(Promise.resolve());
+
     const resizeWindow = useCallback(async (w: number, h: number) => {
         if (typeof window === 'undefined' || !window.__TAURI_INTERNALS__) return;
         const shouldBeOnTop = (opts.phase === 'recording' || opts.phase === 'processing' || opts.phase === 'result') ? true : opts.alwaysOnTop;
 
-        // Skip IPC calls if window dimensions and on-top status haven't changed (FE-3)
-        if (
-            lastApplied.current &&
-            lastApplied.current.w === w &&
-            lastApplied.current.h === h &&
-            lastApplied.current.onTop === shouldBeOnTop
-        ) {
-            return;
-        }
-
-        try {
-            const { getCurrentWindow, LogicalSize, LogicalPosition } = await import('@tauri-apps/api/window');
-            const win = getCurrentWindow();
-
-            if (!lastPos.current) {
-                await invoke('resize_window', { width: w, height: h, center: true });
-            } else {
-                const scale = await win.scaleFactor();
-                const logCenterX = lastPos.current.x / scale;
-                const logTopY = lastPos.current.y / scale;
-                const newX = logCenterX - (w / 2);
-                await win.setSize(new LogicalSize(w, h));
-                await win.setPosition(new LogicalPosition(newX, logTopY));
+        const apply = async () => {
+            // Skip IPC calls if window dimensions and on-top status haven't changed (FE-3)
+            if (
+                lastApplied.current &&
+                lastApplied.current.w === w &&
+                lastApplied.current.h === h &&
+                lastApplied.current.onTop === shouldBeOnTop
+            ) {
+                return;
             }
 
-            await win.setAlwaysOnTop(shouldBeOnTop);
-            lastApplied.current = { w, h, onTop: shouldBeOnTop };
-        } catch (err) {
-            console.error('Window management error:', err);
-        }
+            try {
+                const { getCurrentWindow, LogicalSize, LogicalPosition } = await import('@tauri-apps/api/window');
+                const win = getCurrentWindow();
+
+                if (!lastPos.current) {
+                    await invoke('resize_window', { width: w, height: h, center: true });
+                } else {
+                    const scale = await win.scaleFactor();
+                    const logCenterX = lastPos.current.x / scale;
+                    const logTopY = lastPos.current.y / scale;
+                    const newX = logCenterX - (w / 2);
+                    await win.setSize(new LogicalSize(w, h));
+                    await win.setPosition(new LogicalPosition(newX, logTopY));
+                }
+
+                await win.setAlwaysOnTop(shouldBeOnTop);
+                lastApplied.current = { w, h, onTop: shouldBeOnTop };
+            } catch (err) {
+                console.error('Window management error:', err);
+            }
+        };
+        pendingResize.current = pendingResize.current.then(apply);
+        await pendingResize.current;
     }, [opts.alwaysOnTop, opts.phase]);
 
     // Listen for window movement
@@ -108,28 +114,10 @@ export function useWindowManager(opts: UseWindowManagerOptions) {
         };
     }, []);
 
-    // Auto-resize when UI state changes
+    const [width, height] = resolveWindowSize(opts);
     useEffect(() => {
-        if (!opts.isVisible) return;
-        const [w, h] = resolveWindowSize({
-            phase: opts.phase,
-            isIdle: opts.isIdle,
-            isOverlay: opts.isOverlay,
-            isCompact: opts.isCompact,
-            compactResultWindow: opts.compactResultWindow,
-            liveStreamPreview: opts.liveStreamPreview,
-            showSettings: opts.showSettings,
-            showWelcome: opts.showWelcome,
-            showQuickMenu: opts.showQuickMenu,
-            transcriptTextLength: opts.transcriptTextLength,
-        });
-        resizeWindow(w, h);
-    }, [
-        opts.phase, opts.isIdle, opts.isOverlay, opts.isCompact,
-        opts.compactResultWindow, opts.liveStreamPreview,
-        opts.isVisible, opts.showSettings, opts.showWelcome,
-        opts.showQuickMenu, opts.transcriptTextLength, resizeWindow,
-    ]);
+        if (opts.isVisible) void resizeWindow(width, height);
+    }, [width, height, opts.isVisible, resizeWindow]);
 
-    return { containerRef, scrollRef, resizeWindow };
+    return { containerRef, scrollRef, resizeWindow, size: [width, height] as const };
 }

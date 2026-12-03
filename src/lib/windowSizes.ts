@@ -2,14 +2,14 @@ import type { Phase } from './types';
 
 /** Static window size presets [width, height] by UI state */
 export const WINDOW_SIZES = {
-    idle: [150, 48] as const,
-    compactIdle: [48, 48] as const,
-    recording: [320, 48] as const,
-    recordingCompact: [220, 48] as const,
-    quickMenu: [200, 230] as const,
+    idle: [168, 48] as const,
+    compact: [36, 36] as const,
+    recording: [340, 48] as const,
+    recordingCompact: [240, 48] as const,
+    quickMenu: [240, 222] as const,
     editing: [400, 360] as const,
     overlay: [440, 540] as const,
-    settings: [620, 680] as const,
+    settings: [620, 660] as const,
     welcome: [580, 560] as const,
     resultBase: [400, 160] as const,
 } as const;
@@ -49,7 +49,7 @@ interface WindowSizeParams {
 export function resolveWindowSize(params: WindowSizeParams): [number, number] {
     const {
         phase, isIdle, isOverlay, isCompact,
-        compactResultWindow, liveStreamPreview = true,
+        liveStreamPreview = true,
         showSettings, showWelcome, showQuickMenu,
         transcriptTextLength,
     } = params;
@@ -62,10 +62,13 @@ export function resolveWindowSize(params: WindowSizeParams): [number, number] {
     if (phase === 'result' && !isCompact) {
         return [WINDOW_SIZES.resultBase[0], computeResultHeight(transcriptTextLength)];
     }
-    if (isIdle) return compactResultWindow ? [...WINDOW_SIZES.compactIdle] : [...WINDOW_SIZES.idle];
-    if ((phase === 'recording' || phase === 'processing') && !liveStreamPreview) {
-        return [...WINDOW_SIZES.recordingCompact];
-    }
-    return [...WINDOW_SIZES.recording];
+    if (usesCompactPill(params)) return [...WINDOW_SIZES.compact];
+    if (isIdle) return [...WINDOW_SIZES.idle];
+    return liveStreamPreview ? [...WINDOW_SIZES.recording] : [...WINDOW_SIZES.recordingCompact];
 }
 
+export function usesCompactPill({
+    compactResultWindow, isIdle, isCompact, phase,
+}: Pick<WindowSizeParams, 'compactResultWindow' | 'isIdle' | 'isCompact' | 'phase'>): boolean {
+    return compactResultWindow && (isIdle || phase === 'recording' || phase === 'processing' || (phase === 'result' && isCompact));
+}

@@ -89,7 +89,7 @@ export const GeneralTab: React.FC<GeneralTabProps> = ({
                             icon={Mic2} 
                             label={c.settings.microphone || 'Microphone'} 
                             granted={micGranted} 
-                            color="text-orange-400"
+                            color="text-accent-ember"
                             action={() => invoke('open_microphone_settings')}
                             lang={lang}
                         />
@@ -98,7 +98,7 @@ export const GeneralTab: React.FC<GeneralTabProps> = ({
                                 icon={Accessibility} 
                                 label={c.settings.accessibilityTab || 'Accessibility'} 
                                 granted={accGranted} 
-                                color="text-sky-400"
+                                color="text-accent-blue"
                                 action={() => invoke('open_accessibility_settings')}
                                 secondaryAction={handleResetAcc}
                                 resetting={resetting}
@@ -109,11 +109,11 @@ export const GeneralTab: React.FC<GeneralTabProps> = ({
                     
                     <div className="flex items-center justify-between p-3.5 rounded-xl bg-emerald-500/5 border border-emerald-500/10">
                         <div className="flex items-center gap-2.5">
-                            <div className="p-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/10 text-emerald-400">
+                            <div className="p-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/10 text-success-text">
                                 <ExternalLink className="w-3.5 h-3.5" />
                             </div>
                             <div>
-                                <div className="text-[13px] font-bold text-white/90">{c.settings.autoPaste}</div>
+                                <div className="text-[13px] font-bold text-primary">{c.settings.autoPaste}</div>
                                 <div className="text-[10px] text-muted leading-none mt-0.5">{c.settings.autoPasteDesc}</div>
                             </div>
                         </div>
@@ -127,7 +127,7 @@ export const GeneralTab: React.FC<GeneralTabProps> = ({
                                     <Mic2 className="w-3.5 h-3.5" />
                                 </div>
                                 <div>
-                                    <div className="text-[13px] font-bold text-white/90">{c.settings.noiseGateTitle}</div>
+                                    <div className="text-[13px] font-bold text-primary">{c.settings.noiseGateTitle}</div>
                                     <div className="text-[10px] text-muted leading-none mt-0.5">{c.settings.noiseGateDesc}</div>
                                 </div>
                             </div>
@@ -136,7 +136,7 @@ export const GeneralTab: React.FC<GeneralTabProps> = ({
                             </div>
                         </div>
                         <div className="px-1 mt-1 flex items-center gap-3">
-                            <span className="text-[10px] font-bold text-white/30 uppercase tracking-wider">{c.settings.noiseGateLoud}</span>
+                            <span className="text-[10px] font-bold text-muted uppercase tracking-wider">{c.settings.noiseGateLoud}</span>
                             <input
                                 type="range"
                                 min="0.001"
@@ -146,7 +146,7 @@ export const GeneralTab: React.FC<GeneralTabProps> = ({
                                 onChange={(e) => onSetNoiseGate(parseFloat(e.target.value))}
                                 className="flex-1 accent-orange-500 h-1.5 bg-surface-hover rounded-full appearance-none cursor-pointer hover:bg-surface-hover transition-colors"
                             />
-                            <span className="text-[10px] font-bold text-white/30 uppercase tracking-wider">{c.settings.noiseGateQuiet}</span>
+                            <span className="text-[10px] font-bold text-muted uppercase tracking-wider">{c.settings.noiseGateQuiet}</span>
                         </div>
                     </div>
 
@@ -157,7 +157,7 @@ export const GeneralTab: React.FC<GeneralTabProps> = ({
                                     <Mic2 className="w-3.5 h-3.5" />
                                 </div>
                                 <div>
-                                    <div className="text-[13px] font-bold text-white/90">{c.settings.audioGainTitle}</div>
+                                    <div className="text-[13px] font-bold text-primary">{c.settings.audioGainTitle}</div>
                                     <div className="text-[10px] text-muted leading-none mt-0.5">{c.settings.audioGainDesc}</div>
                                 </div>
                             </div>
@@ -166,7 +166,7 @@ export const GeneralTab: React.FC<GeneralTabProps> = ({
                             </div>
                         </div>
                         <div className="px-1 mt-1 flex items-center gap-3">
-                            <span className="text-[10px] font-bold text-white/30 uppercase tracking-wider">{c.settings.audioGainLow}</span>
+                            <span className="text-[10px] font-bold text-muted uppercase tracking-wider">{c.settings.audioGainLow}</span>
                             <input
                                 type="range"
                                 min="1.0"
@@ -176,7 +176,7 @@ export const GeneralTab: React.FC<GeneralTabProps> = ({
                                 onChange={(e) => onSetAudioGain(parseFloat(e.target.value))}
                                 className="flex-1 accent-orange-500 h-1.5 bg-surface-hover rounded-full appearance-none cursor-pointer hover:bg-surface-hover transition-colors"
                             />
-                            <span className="text-[10px] font-bold text-white/30 uppercase tracking-wider">{c.settings.audioGainHigh}</span>
+                            <span className="text-[10px] font-bold text-muted uppercase tracking-wider">{c.settings.audioGainHigh}</span>
                         </div>
                     </div>
 
@@ -187,7 +187,7 @@ export const GeneralTab: React.FC<GeneralTabProps> = ({
                                     <Timer className="w-3.5 h-3.5" />
                                 </div>
                                 <div>
-                                    <div className="text-[13px] font-bold text-white/90">{c.settings.vadTitle}</div>
+                                    <div className="text-[13px] font-bold text-primary">{c.settings.vadTitle}</div>
                                     <div className="text-[10px] text-muted leading-none mt-0.5">{c.settings.vadDesc}</div>
                                 </div>
                             </div>
@@ -198,10 +198,10 @@ export const GeneralTab: React.FC<GeneralTabProps> = ({
                             <div className="pt-2 border-t border-subtle">
                                 <div className="flex items-center justify-between text-[11px] text-muted mb-1.5 px-0.5">
                                     <span>{c.settings.vadTimeoutLabel}</span>
-                                    <span className="font-mono text-orange-400 font-bold">{vadSilenceTimeout.toFixed(0)} {c.settings.vadTimeoutUnit}</span>
+                                    <span className="font-mono text-accent-ember font-bold">{vadSilenceTimeout.toFixed(0)} {c.settings.vadTimeoutUnit}</span>
                                 </div>
                                 <div className="px-1 flex items-center gap-3">
-                                    <span className="text-[10px] font-bold text-white/30 uppercase tracking-wider">3s</span>
+                                    <span className="text-[10px] font-bold text-muted uppercase tracking-wider">3s</span>
                                     <input
                                         type="range"
                                         min="3.0"
@@ -211,7 +211,7 @@ export const GeneralTab: React.FC<GeneralTabProps> = ({
                                         onChange={(e) => onSetVadSilenceTimeout?.(parseFloat(e.target.value))}
                                         className="flex-1 accent-orange-500 h-1.5 bg-surface-hover rounded-full appearance-none cursor-pointer hover:bg-surface-hover transition-colors"
                                     />
-                                    <span className="text-[10px] font-bold text-white/30 uppercase tracking-wider">15s</span>
+                                    <span className="text-[10px] font-bold text-muted uppercase tracking-wider">15s</span>
                                 </div>
                             </div>
                         )}
@@ -228,9 +228,9 @@ export const GeneralTab: React.FC<GeneralTabProps> = ({
                         { label: c.settings.autoPause, desc: c.settings.autoPauseDesc, val: autoPauseMedia, fn: handleToggleAutoPauseMedia },
                         { label: c.settings.alwaysOnTop, desc: c.settings.alwaysOnTopDesc, val: alwaysOnTop, fn: onToggleAlwaysOnTop },
                     ].map((item, idx) => (
-                        <div key={idx} className="flex items-center justify-between p-3.5 rounded-xl bg-white/4 border border-white/8">
+                        <div key={idx} className="flex items-center justify-between p-3.5 rounded-xl bg-sidebar border border-subtle">
                             <div>
-                                <div className="text-[13px] font-semibold text-white/90">{item.label}</div>
+                                <div className="text-[13px] font-semibold text-primary">{item.label}</div>
                                 <div className="text-[11px] text-muted mt-0.5">{item.desc}</div>
                             </div>
                             <Toggle checked={item.val} onChange={item.fn} />
@@ -242,17 +242,17 @@ export const GeneralTab: React.FC<GeneralTabProps> = ({
             <div>
                 <SectionTitle>{lang === 'ru' ? 'Интерфейс' : 'Interface'}</SectionTitle>
                 <div className="space-y-2">
-                    <div className="flex items-center justify-between p-3.5 rounded-xl bg-white/4 border border-white/8">
+                    <div className="flex items-center justify-between p-3.5 rounded-xl bg-sidebar border border-subtle">
                         <div>
-                            <div className="text-[13px] font-semibold text-white/90">{lang === 'ru' ? 'Живой предпросмотр речи' : 'Live Speech Preview'}</div>
+                            <div className="text-[13px] font-semibold text-primary">{lang === 'ru' ? 'Живой предпросмотр речи' : 'Live Speech Preview'}</div>
                             <div className="text-[11px] text-muted mt-0.5">{lang === 'ru' ? 'Отображать бегущий текст при записи' : 'Stream live text during recording'}</div>
                         </div>
                         <Toggle checked={liveStreamPreview} onChange={setLiveStreamPreview} />
                     </div>
-                    <div className="flex items-center justify-between p-3.5 rounded-xl bg-white/4 border border-white/8">
+                    <div className="flex items-center justify-between p-3.5 rounded-xl bg-sidebar border border-subtle">
                         <div>
-                            <div className="text-[13px] font-semibold text-white/90">{lang === 'ru' ? 'Компактный режим' : 'Compact Mode'}</div>
-                            <div className="text-[11px] text-muted mt-0.5">{lang === 'ru' ? 'Уменьшить размер окна в простое' : 'Reduce window size when idle'}</div>
+                            <div className="text-[13px] font-semibold text-primary">{c.ui.compactMode}</div>
+                            <div className="text-[11px] text-muted mt-0.5">{c.ui.compactModeDesc}</div>
                         </div>
                         <Toggle checked={compactResultWindow} onChange={setCompactResultWindow} />
                     </div>
@@ -277,14 +277,14 @@ export const GeneralTab: React.FC<GeneralTabProps> = ({
                         <button
                             key={style.id}
                             onClick={() => onSetFormattingStyle(style.id as 'casual' | 'professional')}
-                            className={`flex flex-col text-left p-3.5 rounded-2xl border transition-all duration-300 ${
+                            className={`flex flex-col text-left p-3.5 rounded-lg border transition-all duration-300 ${
                                 formattingStyle === style.id
                                 ? 'bg-surface-hover border-strong shadow-[0_0_20px_rgba(255,255,255,0.05)]'
-                                : 'bg-white/2 border-subtle hover:bg-white/4 hover:border-subtle'
+                                : 'bg-surface-inset border-subtle hover:bg-sidebar hover:border-subtle'
                             }`}
                         >
-                            <span className={`text-[13px] font-bold ${formattingStyle === style.id ? 'text-white' : 'text-muted'}`}>{style.label}</span>
-                            <span className="text-[10px] text-white/30 mt-1 leading-tight font-medium italic">{style.desc}</span>
+                            <span className={`text-[13px] font-bold ${formattingStyle === style.id ? 'text-primary' : 'text-muted'}`}>{style.label}</span>
+                            <span className="text-[10px] text-muted mt-1 leading-tight font-medium italic">{style.desc}</span>
                         </button>
                     ))}
                 </div>
@@ -314,8 +314,8 @@ const StatusCard = ({ icon: Icon, label, granted, color, action, secondaryAction
                     <Icon className="w-4 h-4" />
                 </div>
                 <div>
-                    <div className="text-[12px] font-black text-white/90 tracking-tight">{label}</div>
-                    <div className="text-[9px] font-bold text-white/20 uppercase tracking-[0.2em] mt-0.5">
+                    <div className="text-[12px] font-black text-primary tracking-tight">{label}</div>
+                    <div className="text-[9px] font-bold text-muted uppercase tracking-[0.2em] mt-0.5">
                         {granted === true ? (lang === 'ru' ? 'Активен' : 'Active') : (lang === 'ru' ? 'Требуется' : 'Required')}
                     </div>
                 </div>
@@ -327,7 +327,7 @@ const StatusCard = ({ icon: Icon, label, granted, color, action, secondaryAction
         <div className="grid grid-cols-1 gap-1.5 relative z-10">
             <button
                 onClick={action}
-                className="w-full h-9 rounded-xl bg-surface border border-subtle hover:bg-surface-hover hover:border-subtle text-[10px] font-black text-primary hover:text-white transition-all uppercase tracking-widest active:scale-95 flex items-center justify-center gap-2"
+                className="w-full h-9 rounded-xl bg-surface border border-subtle hover:bg-surface-hover hover:border-subtle text-[10px] font-black text-primary hover:text-primary transition-all uppercase tracking-widest active:scale-95 flex items-center justify-center gap-2"
             >
                 {lang === 'ru' ? 'Настроить' : 'Setup'}
                 <ExternalLink className="w-2.5 h-2.5 opacity-40 group-hover:opacity-100 transition-opacity" />
@@ -346,7 +346,7 @@ const StatusCard = ({ icon: Icon, label, granted, color, action, secondaryAction
         </div>
         
         {secondaryAction && (
-            <div className="text-[9px] text-white/15 italic leading-snug px-1 text-center font-medium opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+            <div className="text-[9px] text-primary/15 italic leading-snug px-1 text-center font-medium opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                 {lang === 'ru' ? 'Решает проблемы со вставкой текста' : 'Fixes text auto-paste issues'}
             </div>
         )}

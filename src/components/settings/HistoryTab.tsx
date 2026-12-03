@@ -36,8 +36,8 @@ export const HistoryTab: React.FC<HistoryTabProps> = ({
                     onClick={handleClearHistory}
                     className={`p-1 px-2 rounded-lg border text-[10px] font-bold transition-all flex items-center gap-1 ${
                         isConfirmingClear 
-                        ? 'bg-red-500 text-white border-red-600' 
-                        : 'bg-red-400/5 hover:bg-red-400/10 border border-red-500/10 text-red-400/50 hover:text-red-400'
+                        ? 'bg-red-500 text-primary border-red-600'
+                        : 'bg-red-400/5 hover:bg-red-400/10 border border-red-500/10 text-danger-text/50 hover:text-danger-text'
                     }`}
                 >
                     {isConfirmingClear ? <Check className="w-3 h-3" /> : <Trash className="w-3 h-3" />}
@@ -47,25 +47,25 @@ export const HistoryTab: React.FC<HistoryTabProps> = ({
 
             <button
                 onClick={handleOpenHistory}
-                className="w-full flex items-center justify-between p-4 rounded-xl bg-white/3 border border-white/8 hover:bg-surface hover:border-white/15 transition-all group"
+                className="w-full flex items-center justify-between p-4 rounded-xl bg-sidebar border border-subtle hover:bg-surface hover:border-strong transition-all group"
             >
                 <div className="flex items-center gap-3">
                     <div className="w-8 h-8 rounded-lg bg-surface flex items-center justify-center text-muted group-hover:text-muted transition-colors">
                         <History className="w-4 h-4" />
                     </div>
                     <div className="text-left">
-                        <div className="text-[13px] font-semibold text-white/90">{c.history.openHistory}</div>
-                        <div className="text-[11px] text-white/30">{c.history.search}</div>
+                        <div className="text-[13px] font-semibold text-primary">{c.history.openHistory}</div>
+                        <div className="text-[11px] text-muted">{c.history.search}</div>
                     </div>
                 </div>
-                <ChevronRight className="w-4 h-4 text-white/20 group-hover:text-muted transition-all" />
+                <ChevronRight className="w-4 h-4 text-muted group-hover:text-muted transition-all" />
             </button>
 
-            <div className="p-4 rounded-xl bg-white/3 border border-white/8 space-y-4">
+            <div className="p-4 rounded-xl bg-sidebar border border-subtle space-y-4">
                 <div className="flex items-center justify-between">
                     <div className="flex flex-col gap-0.5">
-                        <div className="text-[12px] font-semibold text-white/90">{c.history.smartCleanup}</div>
-                        <div className="text-[11px] text-white/30">{c.history.smartCleanupDesc}</div>
+                        <div className="text-[12px] font-semibold text-primary">{c.history.smartCleanup}</div>
+                        <div className="text-[11px] text-muted">{c.history.smartCleanupDesc}</div>
                     </div>
                     <button
                         onClick={() => handleHistorySettingsChange(!historySmartCleanup, historyRetentionPeriod)}
@@ -84,8 +84,8 @@ export const HistoryTab: React.FC<HistoryTabProps> = ({
                                     key={key}
                                     onClick={() => handleHistorySettingsChange(historySmartCleanup, key as string)}
                                     className={`py-1.5 rounded-lg border text-[10px] font-medium transition-all ${historyRetentionPeriod === key
-                                        ? 'bg-surface-hover border-strong text-white'
-                                        : 'bg-white/3 border-white/8 text-muted hover:border-white/15'
+                                        ? 'bg-surface-hover border-strong text-primary'
+                                        : 'bg-sidebar border-subtle text-muted hover:border-strong'
                                         }`}
                                 >
                                     {label as string}

@@ -97,17 +97,17 @@ export function WelcomeOverlay({ onClose, appLanguage, onLanguageToggle, initial
     const tabs = baseTabs;
 
     return (
-        <div className="w-full h-full flex flex-col pointer-events-auto overflow-hidden bg-panel border border-subtle rounded-[28px] relative shadow-none">
+        <div className="w-full h-full flex flex-col pointer-events-auto overflow-hidden bg-panel border border-subtle rounded-xl p-6 gap-4">
 
             {/* HEADER */}
-            <div data-tauri-drag-region className="flex items-center justify-center px-4 pt-4 pb-2 shrink-0 z-10 transition-colors relative">
-                <div className="flex gap-0.5 p-1 bg-surface rounded-xl border border-subtle">
+            <div data-tauri-drag-region className="flex items-center justify-between gap-2 shrink-0">
+                <div className="flex gap-0.5 p-1 bg-surface-inset rounded-md border border-subtle">
                     {tabs.map(t => (
                         <button
                             key={t.id}
                             onClick={() => setTab(t.id)}
-                            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-bold transition-all whitespace-nowrap ${tab === t.id
-                                ? 'bg-surface-hover text-white'
+                            className={`flex items-center gap-1.5 px-3 py-1 rounded-sm text-xs font-semibold transition-all whitespace-nowrap ${tab === t.id
+                                ? 'bg-surface-hover text-primary'
                                 : 'text-muted hover:text-muted hover:bg-surface'
                                 }`}
                         >
@@ -118,14 +118,14 @@ export function WelcomeOverlay({ onClose, appLanguage, onLanguageToggle, initial
                 </div>
                 <button
                     onClick={handleExit}
-                    className="absolute right-4 top-5 w-7 h-7 flex items-center justify-center rounded-lg bg-surface hover:bg-white/15 text-muted hover:text-white transition-all shrink-0 border border-subtle"
+                    className="window-icon"
                 >
                     <X size={14} strokeWidth={3} />
                 </button>
             </div>
 
             {/* CONTENT */}
-            <div className="flex-1 overflow-y-auto custom-scrollbar px-6 pt-2 z-10 font-sans" style={{ paddingBottom: '100px' }}>
+            <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar rounded-lg bg-surface-inset border border-subtle p-4">
                 <AnimatePresence mode="wait">
                     {tab === 'welcome' && (
                         <motion.div
@@ -133,33 +133,29 @@ export function WelcomeOverlay({ onClose, appLanguage, onLanguageToggle, initial
                             initial={{ opacity: 0, scale: 0.98 }}
                             animate={{ opacity: 1, scale: 1 }}
                             exit={{ opacity: 0, scale: 0.98 }}
-                            className="flex flex-col items-center justify-center min-h-full pb-6 text-center"
+                            className="flex flex-col items-center justify-center min-h-full text-center gap-3"
                         >
-                            <div className="w-14 h-14 rounded-2xl bg-surface border border-subtle flex items-center justify-center mb-4 relative">
+                            <div className="size-12 rounded-xl bg-surface border border-accent-ember grid place-items-center">
                                 <Image src="/logo.png" alt="Logo" width={36} height={36} className="object-contain" />
-                                <div className="absolute -bottom-1 -right-1 bg-orange-600 w-3.5 h-3.5 rounded-full flex items-center justify-center border-2 border-black/50">
-                                    <Zap size={7} className="text-white" fill="white" />
-                                </div>
                             </div>
 
-                            <h1 className="text-[18px] font-black text-white uppercase italic tracking-[0.1em] leading-tight">
+                            <h1 className="font-display text-xl leading-[26px] text-primary">
                                 {C.welcome.title}
                             </h1>
-                            <div className="w-12 h-1 bg-orange-600/60 rounded-full mt-3 mb-4" />
 
-                            <p className="text-[12px] text-muted leading-relaxed max-w-[280px] font-bold italic">
+                            <p className="text-xs leading-[18px] text-muted max-w-sm">
                                 {C.welcome.subtitle}
                             </p>
 
-                            <div className="mt-6 w-full max-w-[340px] p-4 rounded-xl bg-white/3 border border-subtle space-y-3">
-                                <div className="text-[8px] font-black text-white/20 uppercase tracking-[0.4em] text-center mb-0.5">Production Release v{APP_VERSION}</div>
+                            <div className="w-full max-w-[340px] p-3 rounded-md bg-panel border border-subtle space-y-2">
+                                <div className="text-[8px] font-black text-muted uppercase tracking-[0.4em] text-center mb-0.5">Production Release v{APP_VERSION}</div>
                                 <div className="flex flex-col gap-3 mx-auto w-fit">
                                     {[
-                                        { icon: <Zap size={12} />, label: appLanguage === 'ru' ? 'Мгновенная скорость (Groq/Deepgram)' : 'Instant Speed (Groq/Deepgram)', color: 'text-orange-500' },
+                                        { icon: <Zap size={12} />, label: appLanguage === 'ru' ? 'Мгновенная скорость (Groq/Deepgram)' : 'Instant Speed (Groq/Deepgram)', color: 'text-accent-ember' },
                                         { icon: <ShieldCheck size={12} />, label: appLanguage === 'ru' ? 'Приватная безопасная архитектура' : 'Secure Privacy Architecture', color: 'text-emerald-500' },
                                         { icon: <Keyboard size={12} />, label: platform === 'windows' ? (appLanguage === 'ru' ? 'Ctrl + Space — Старт / Стоп / Вставка' : 'Ctrl + Space — Start / Stop / Paste') : (appLanguage === 'ru' ? '⌥ + Space — Старт / Стоп / Вставка' : '⌥ + Space — Start / Stop / Paste'), color: 'text-blue-500' }
                                     ].map((item, idx) => (
-                                        <div key={idx} className="flex items-center gap-3 text-[12px] font-bold text-white/70">
+                                        <div key={idx} className="flex items-center gap-3 text-[12px] font-bold text-muted">
                                             <div className={`${item.color} opacity-90 drop-shadow-md`}>{item.icon}</div>
                                             <span className="tracking-tight">{item.label}</span>
                                         </div>
@@ -176,17 +172,17 @@ export function WelcomeOverlay({ onClose, appLanguage, onLanguageToggle, initial
                             animate={{ opacity: 1, y: 0 }}
                             className="pt-2 space-y-2.5 max-w-[380px] mx-auto"
                         >
-                            <div className="text-[9px] font-black text-white/20 uppercase tracking-[0.3em] ml-2 mb-2">{C.welcome.permTitle}</div>
+                            <div className="text-[9px] font-black text-muted uppercase tracking-[0.3em] ml-2 mb-2">{C.welcome.permTitle}</div>
                             {[
                                 ...(platform !== 'windows' ? [{
-                                    icon: <Accessibility className="text-orange-400" size={17} />,
+                                    icon: <Accessibility className="text-accent-ember" size={17} />,
                                     title: C.welcome.permAccess,
                                     desc: C.welcome.permAccessDesc,
                                     cmd: 'open_accessibility_settings',
                                     granted: accGranted
                                 }] : []),
                                 {
-                                    icon: <Mic2 className="text-emerald-400" size={17} />,
+                                    icon: <Mic2 className="text-success-text" size={17} />,
                                     title: C.welcome.permMic,
                                     desc: C.welcome.permMicDesc,
                                     cmd: 'open_microphone_settings',
@@ -198,13 +194,13 @@ export function WelcomeOverlay({ onClose, appLanguage, onLanguageToggle, initial
                                         {p.granted ? <Check className="text-green-500" size={17} strokeWidth={3} /> : p.icon}
                                     </div>
                                     <div className="flex-1 min-w-0 py-0.5">
-                                        <div className="text-[13px] font-black text-white/90 leading-tight">{p.title}</div>
-                                        <div className="text-[11px] text-white/30 leading-snug mt-1 font-bold italic line-clamp-2">{p.desc}</div>
+                                        <div className="text-[13px] font-black text-primary leading-tight">{p.title}</div>
+                                        <div className="text-[11px] text-muted leading-snug mt-1 font-bold italic line-clamp-2">{p.desc}</div>
                                     </div>
                                     <div className="flex flex-col items-center gap-2 shrink-0 min-w-[70px]">
                                         <button
                                             onClick={() => invoke(p.cmd)}
-                                            className={`h-7 px-4 rounded-lg text-[9px] font-black transition-all border uppercase tracking-[0.1em] ${p.granted ? 'bg-green-500/10 text-green-500 border-green-500/20' : 'bg-orange-600 text-white border-orange-500 shadow-[0_2px_8px_rgba(234,88,12,0.3)] active:scale-95'}`}
+                                            className={`h-7 px-4 rounded-lg text-[9px] font-black transition-all border uppercase tracking-[0.1em] ${p.granted ? 'bg-green-500/10 text-green-500 border-green-500/20' : 'bg-accent-ember text-primary border-accent-ember shadow-[0_2px_8px_rgba(234,88,12,0.3)] active:scale-95'}`}
                                         >
                                             {p.granted ? (appLanguage === 'ru' ? 'OK' : 'OK') : (appLanguage === 'ru' ? 'ВКЛ' : 'ON')}
                                         </button>
@@ -215,7 +211,7 @@ export function WelcomeOverlay({ onClose, appLanguage, onLanguageToggle, initial
                                                     await invoke('reset_accessibility_permissions');
                                                     alert(C.settings.accessibilityResetAlert);
                                                 }}
-                                                className="text-[8px] font-black text-red-500/60 hover:text-red-500 transition-colors uppercase tracking-[0.15em] border-b border-red-500/20 hover:border-red-500/50 pb-0.5"
+                                                className="text-[8px] font-black text-danger-text/60 hover:text-danger-text transition-colors uppercase tracking-[0.15em] border-b border-red-500/20 hover:border-red-500/50 pb-0.5"
                                             >
                                                 {appLanguage === 'ru' ? 'СБРОСИТЬ' : 'RESET'}
                                             </button>
@@ -233,7 +229,7 @@ export function WelcomeOverlay({ onClose, appLanguage, onLanguageToggle, initial
                             animate={{ opacity: 1, y: 0 }}
                             className="pt-2 space-y-4 max-w-[380px] mx-auto"
                         >
-                            <div className="text-[9px] font-black text-white/20 uppercase tracking-[0.3em] ml-1 mb-2">Technical Guide / FAQ</div>
+                            <div className="text-[9px] font-black text-muted uppercase tracking-[0.3em] ml-1 mb-2">Technical Guide / FAQ</div>
                             {[
                                 { q: C.settings.faqQ1, a: C.settings.faqA1 },
                                 { q: C.settings.faqQ2, a: C.settings.faqA2 },
@@ -241,8 +237,8 @@ export function WelcomeOverlay({ onClose, appLanguage, onLanguageToggle, initial
                                 { q: C.welcome.faqQ4, a: C.welcome.faqA4 },
                             ].filter(f => f.q).map((f, i) => (
                                 <div key={i} className="space-y-2">
-                                    <div className="text-[11px] font-black text-white/25 uppercase tracking-wider ml-1">{f.q}</div>
-                                    <div className="p-4 rounded-xl bg-white/4 border border-subtle text-[12px] text-muted leading-relaxed font-bold italic opacity-80 hover:opacity-100 transition-opacity">
+                                    <div className="text-[11px] font-black text-muted uppercase tracking-wider ml-1">{f.q}</div>
+                                    <div className="p-4 rounded-xl bg-surface border border-subtle text-[12px] text-muted leading-relaxed font-bold italic opacity-80 hover:opacity-100 transition-opacity">
                                         {f.a}
                                     </div>
                                 </div>
@@ -257,22 +253,22 @@ export function WelcomeOverlay({ onClose, appLanguage, onLanguageToggle, initial
                             animate={{ opacity: 1, y: 0 }}
                             className="pt-2 space-y-4 max-w-[380px] mx-auto pb-4"
                         >
-                            <div className="text-[9px] font-black text-white/20 uppercase tracking-[0.3em] ml-1 mb-2">{C.about.title}</div>
+                            <div className="text-[9px] font-black text-muted uppercase tracking-[0.3em] ml-1 mb-2">{C.about.title}</div>
                             <div className="flex items-center gap-4 px-1">
-                                <div className="w-[60px] h-[60px] rounded-[16px] border border-subtle flex items-center justify-center shadow-xl overflow-hidden shrink-0 relative bg-surface">
+                                <div className="w-[60px] h-[60px] rounded-lg border border-subtle flex items-center justify-center shadow-window overflow-hidden shrink-0 relative bg-surface">
                                     <Image src="/logo.png" alt="NYX Vox" width={48} height={48} className="object-cover opacity-80" />
                                 </div>
                                 <div>
                                     <div className="flex items-baseline gap-2">
-                                        <span className="text-[20px] font-bold text-white tracking-tight">{C.about.app}</span>
-                                        <span className="text-[12px] text-white/30 font-mono">v{APP_VERSION}</span>
+                                        <span className="text-[20px] font-bold text-primary tracking-tight">{C.about.app}</span>
+                                        <span className="text-[12px] text-muted font-mono">v{APP_VERSION}</span>
                                     </div>
                                     <div className="text-[12px] text-muted mt-0.5 leading-relaxed font-medium">{APP_DESCRIPTION[appLanguage]}</div>
                                 </div>
                             </div>
 
-                            <div className="p-4 rounded-2xl bg-white/4 border border-white/8 space-y-2.5">
-                                <div className="text-[10px] font-bold text-white/30 uppercase tracking-widest leading-none">
+                            <div className="p-4 rounded-lg bg-surface border border-subtle space-y-2.5">
+                                <div className="text-[10px] font-bold text-muted uppercase tracking-widest leading-none">
                                     {appLanguage === 'ru' ? 'Ресурсы проекта' : 'Project Resources'}
                                 </div>
                                 <div className="grid grid-cols-2 gap-2">
@@ -291,7 +287,7 @@ export function WelcomeOverlay({ onClose, appLanguage, onLanguageToggle, initial
                                             <div className={`text-muted ${link.color} transition-colors shrink-0`}>
                                                 {link.icon}
                                             </div>
-                                            <span className="text-[10px] font-bold text-white/80 group-hover:text-white truncate">
+                                            <span className="text-[10px] font-bold text-primary group-hover:text-primary truncate">
                                                 {appLanguage === 'ru' ? link.title : link.titleEn}
                                             </span>
                                         </a>
@@ -299,10 +295,10 @@ export function WelcomeOverlay({ onClose, appLanguage, onLanguageToggle, initial
                                 </div>
                             </div>
 
-                            <div className="p-4 rounded-2xl bg-white/4 border border-white/8 space-y-3">
-                                <div className="text-[11px] font-bold text-white/30 uppercase tracking-widest leading-none">{C.about.author}</div>
+                            <div className="p-4 rounded-lg bg-surface border border-subtle space-y-3">
+                                <div className="text-[11px] font-bold text-muted uppercase tracking-widest leading-none">{C.about.author}</div>
                                 <div>
-                                    <div className="text-[15px] font-bold text-white tracking-tight">{CREATOR_INFO.name}</div>
+                                    <div className="text-[15px] font-bold text-primary tracking-tight">{CREATOR_INFO.name}</div>
                                     <div className="text-[11px] text-muted font-mono mt-0.5 leading-none">{CREATOR_INFO.role}</div>
                                 </div>
                                 <div className="flex items-center gap-2 pt-1 flex-wrap">
@@ -313,7 +309,7 @@ export function WelcomeOverlay({ onClose, appLanguage, onLanguageToggle, initial
                                             target="_blank" 
                                             rel="noopener noreferrer"
                                             title={s.title}
-                                            className={`w-9 h-9 flex items-center justify-center rounded-xl bg-surface border border-white/8 text-white/30 transition-all duration-200 ${s.color} hover:bg-surface-hover`}
+                                            className={`w-9 h-9 flex items-center justify-center rounded-xl bg-surface border border-subtle text-muted transition-all duration-200 ${s.color} hover:bg-surface-hover`}
                                             onClick={(e) => {
                                                 e.preventDefault();
                                                 invoke('open_url', { url: s.href }).catch(() => window.open(s.href, '_blank'));
@@ -325,17 +321,17 @@ export function WelcomeOverlay({ onClose, appLanguage, onLanguageToggle, initial
                                 </div>
                             </div>
 
-                            <div className="p-4 rounded-2xl bg-white/4 border border-white/8">
-                                <div className="text-[11px] font-bold text-white/30 uppercase tracking-widest mb-2">{C.about.mission}</div>
+                            <div className="p-4 rounded-lg bg-surface border border-subtle">
+                                <div className="text-[11px] font-bold text-muted uppercase tracking-widest mb-2">{C.about.mission}</div>
                                 <div className="text-[13px] text-primary italic leading-relaxed font-medium">&ldquo;{MISSION[appLanguage]}&rdquo;</div>
                             </div>
 
-                            <div className="p-4 rounded-2xl bg-white/4 border border-white/8">
-                                <div className="text-[11px] font-bold text-white/30 uppercase tracking-widest mb-3">{C.about.future}</div>
+                            <div className="p-4 rounded-lg bg-surface border border-subtle">
+                                <div className="text-[11px] font-bold text-muted uppercase tracking-widest mb-3">{C.about.future}</div>
                                 <div className="space-y-1.5">
                                     {FUTURE_ITEMS[appLanguage].map((item, i) => (
                                         <div key={i} className="flex items-center gap-2 text-[12px] text-muted font-bold italic">
-                                            <ChevronRight className="w-3 h-3 text-white/20 shrink-0" />
+                                            <ChevronRight className="w-3 h-3 text-muted shrink-0" />
                                             {item}
                                         </div>
                                     ))}
@@ -351,26 +347,26 @@ export function WelcomeOverlay({ onClose, appLanguage, onLanguageToggle, initial
                             animate={{ opacity: 1, y: 0 }}
                             className="pt-2 space-y-4 max-w-[380px] mx-auto pb-4"
                         >
-                            <div className="text-[9px] font-black text-white/20 uppercase tracking-[0.3em] ml-1 mb-2">{C.welcome.troubleshootTitle}</div>
-                            <div className="p-5 rounded-2xl bg-red-500/5 border border-red-500/20 space-y-4">
+                            <div className="text-[9px] font-black text-muted uppercase tracking-[0.3em] ml-1 mb-2">{C.welcome.troubleshootTitle}</div>
+                            <div className="p-5 rounded-lg bg-recording/5 border border-red-500/20 space-y-4">
                                 <div className="flex items-center gap-3">
-                                    <div className="w-10 h-10 rounded-xl bg-red-500/10 flex items-center justify-center border border-red-500/20">
-                                        <ShieldAlert className="text-red-500" size={20} />
+                                    <div className="w-10 h-10 rounded-xl bg-recording/10 flex items-center justify-center border border-red-500/20">
+                                        <ShieldAlert className="text-danger-text" size={20} />
                                     </div>
-                                    <div className="text-[14px] font-black text-white uppercase tracking-wider">{C.welcome.fixQuarantine}</div>
+                                    <div className="text-[14px] font-black text-primary uppercase tracking-wider">{C.welcome.fixQuarantine}</div>
                                 </div>
                                 <p className="text-[12px] text-muted leading-relaxed font-bold italic">
                                     {C.welcome.fixQuarantineDesc}
                                 </p>
                                 <button
                                     onClick={() => invoke('fix_quarantine').catch(console.error)}
-                                    className="w-full py-3 rounded-xl bg-surface hover:bg-surface-hover text-white font-black text-[11px] uppercase tracking-[0.2em] border border-subtle transition-all active:scale-95"
+                                    className="w-full py-3 rounded-xl bg-surface hover:bg-surface-hover text-primary font-black text-[11px] uppercase tracking-[0.2em] border border-subtle transition-all active:scale-95"
                                 >
                                     {C.welcome.fixBtn}
                                 </button>
                             </div>
-                            <div className="p-5 rounded-2xl bg-white/3 border border-subtle space-y-3">
-                                <div className="text-[11px] font-black text-white/30 uppercase tracking-widest">{C.welcome.updateWarningTitle}</div>
+                            <div className="p-5 rounded-lg bg-surface border border-subtle space-y-3">
+                                <div className="text-[11px] font-black text-muted uppercase tracking-widest">{C.welcome.updateWarningTitle}</div>
                                 <p className="text-[12px] text-muted leading-relaxed font-bold italic">{C.welcome.updateWarning}</p>
                             </div>
                         </motion.div>
@@ -379,8 +375,8 @@ export function WelcomeOverlay({ onClose, appLanguage, onLanguageToggle, initial
             </div>
 
             {/* FOOTER */}
-            <footer className="absolute bottom-0 left-0 right-0 p-3 bg-panel border-t border-subtle flex flex-col items-center gap-3 z-20 rounded-b-[28px] shadow-[0_-10px_20px_rgba(0,0,0,0.5)]">
-                <div className="flex items-center gap-5">
+            <footer className="shrink-0 flex items-center justify-between gap-3">
+                <div className="flex min-w-0 items-center gap-3">
                     <label className="flex items-center gap-2.5 cursor-pointer group">
                         <input
                             type="checkbox"
@@ -388,10 +384,10 @@ export function WelcomeOverlay({ onClose, appLanguage, onLanguageToggle, initial
                             checked={welcomeDoNotShowAgain}
                             onChange={(e) => setWelcomeDoNotShowAgain(e.target.checked)}
                         />
-                        <div className={`w-4 h-4 border-2 rounded-md transition-all flex items-center justify-center ${welcomeDoNotShowAgain ? 'bg-orange-600 border-orange-600' : 'bg-surface border-strong group-hover:border-white/40'}`}>
-                            {welcomeDoNotShowAgain && <Check className="w-3 h-3 text-white" strokeWidth={5} />}
+                        <div className={`w-4 h-4 border-2 rounded-md transition-all flex items-center justify-center ${welcomeDoNotShowAgain ? 'bg-accent-ember border-accent-ember' : 'bg-surface border-strong group-hover:border-white/40'}`}>
+                            {welcomeDoNotShowAgain && <Check className="w-3 h-3 text-primary" strokeWidth={5} />}
                         </div>
-                        <span className="text-[9px] text-white/30 group-hover:text-muted transition-colors font-black uppercase tracking-widest">
+                        <span className="text-xs text-muted">
                             {C.welcome.dontShow}
                         </span>
                     </label>
@@ -402,14 +398,14 @@ export function WelcomeOverlay({ onClose, appLanguage, onLanguageToggle, initial
                         onClick={onLanguageToggle}
                         className="flex items-center gap-1.5 px-2 py-1 rounded-md bg-surface hover:bg-surface-hover transition-all border border-subtle"
                     >
-                        <Globe className="w-3 h-3 text-white/30" />
+                        <Globe className="w-3 h-3 text-muted" />
                         <span className="text-[9px] font-black text-muted uppercase tracking-widest">{appLanguage}</span>
                     </button>
                 </div>
 
                 <button
                     onClick={handleExit}
-                    className="w-full max-w-[240px] h-10 rounded-xl bg-[#F97316] hover:bg-orange-500 active:scale-[0.98] transition-all text-white font-black text-[12px] uppercase tracking-[0.2em] flex items-center justify-center gap-3 border border-subtle shrink-0 shadow-[0_4px_12px_rgba(249,115,22,0.3)]"
+                    className="h-9 px-4 rounded-md bg-accent-ember hover:brightness-110 active:scale-[0.98] transition-colors text-app-bg font-semibold text-xs flex items-center justify-center gap-2 shrink-0"
                 >
                     <span>{C.welcome.startBtn}</span>
                     <Zap className="w-3.5 h-3.5" fill="currentColor" />

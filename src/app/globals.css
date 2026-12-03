@@ -1,7 +1,40 @@
 @import "tailwindcss";
 
+@font-face {
+    font-family: "Instrument Sans";
+    src: url("/fonts/instrument-sans.woff2") format("woff2");
+    font-weight: 400 700;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: Alata;
+    src: url("/fonts/alata.woff2") format("woff2");
+    font-weight: 400;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Red Hat Mono";
+    src: url("/fonts/red-hat-mono.woff2") format("woff2");
+    font-weight: 500;
+    font-display: swap;
+}
+
 @theme {
-    --color-accent-blue: #60A5FA;
+    --color-accent-blue: #38BDF8;
+    --color-recording: #EF4444;
+    --color-sidebar: #1B1B1E;
+    --color-surface-inset: #0E0E11;
+    --radius-xs: 4px;
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+    --radius-xl: 20px;
+    --shadow-window: 0 8px 24px rgb(0 0 0 / 24%);
+    --font-sans: "Instrument Sans", -apple-system, "Segoe UI", system-ui, sans-serif;
+    --font-display: Alata, var(--font-sans);
+    --font-mono: "Red Hat Mono", ui-monospace, monospace;
     --color-accent-ember: #F97316;
     
     --color-panel: var(--panel-bg);
@@ -27,14 +60,14 @@
 }
 
 :root {
-    --panel-bg: #1C1C1E;
-    --surface-bg: rgba(255, 255, 255, 0.06);
-    --surface-hover: rgba(255, 255, 255, 0.12);
-    --border-subtle: rgba(255, 255, 255, 0.08);
-    --border-strong: rgba(255, 255, 255, 0.2);
-    --text-primary: #FFFFFF;
-    --text-muted: rgba(255, 255, 255, 0.5);
-    --app-bg: #121214;
+    --panel-bg: #1F1F22;
+    --surface-bg: #2A2A2D;
+    --surface-hover: #353438;
+    --border-subtle: #353438;
+    --border-strong: #78767A;
+    --text-primary: #E4E1E6;
+    --text-muted: #B5B4B7;
+    --app-bg: #131316;
     --liquid-opacity: 1;
 
     --success-bg: rgba(16, 185, 129, 0.1);
@@ -83,24 +116,14 @@ main {
 }
 
 body {
-    color: var(--foreground);
+    color: var(--text-primary);
     background: transparent;
-    font-family: 'Inter', -apple-system, system-ui, sans-serif;
+    font-family: var(--font-sans);
 }
 
-/* V7 Static Glassmorphism Pill */
-.glass-v7 {
-    background: rgba(0, 0, 0, 0.6);
-    backdrop-filter: blur(40px) saturate(180%);
-    -webkit-backdrop-filter: blur(40px) saturate(180%);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
-}
-
-.text-transcript {
-    font-size: 0.9375rem;
-    line-height: 1.6;
-    letter-spacing: -0.01em;
+@utility window-icon {
+    @apply flex size-8 shrink-0 items-center justify-center rounded-full border border-subtle bg-surface text-primary;
+    &:hover { @apply bg-surface-hover; }
 }
 
 /* Tauri Drag Region Wrapper */

@@ -1,0 +1,31 @@
+/* The settings rail changes the grid track so the content always has its own space. */
+.layout {
+    --rail-collapsed: 56px;
+    --rail-expanded: 206px;
+    grid-template-columns: var(--rail-width, var(--rail-collapsed)) minmax(0, 1fr);
+    transition: grid-template-columns 160ms ease-out;
+}
+
+.layout:has([data-settings-sidebar] :focus-visible) {
+    --rail-width: var(--rail-expanded);
+    --rail-label-opacity: 1;
+}
+
+@media (hover: hover) {
+    .layout:has([data-settings-sidebar]:hover) {
+        --rail-width: var(--rail-expanded);
+        --rail-label-opacity: 1;
+    }
+}
+
+.layout [data-sidebar-label] {
+    opacity: var(--rail-label-opacity, 0);
+    transition: opacity 120ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .layout,
+    .layout [data-sidebar-label] {
+        transition: none;
+    }
+}

@@ -171,7 +171,7 @@ export const KeysTab: React.FC<KeysTabProps> = ({
                 <div className="flex items-center justify-between w-full">
                     {c.settings.apiKeysTitle}
                     <button onClick={() => setTab('engines')} title={c.settings.howToChoose}>
-                        <HelpCircle className="w-4 h-4 text-white/20 hover:text-muted cursor-help transition-colors" />
+                        <HelpCircle className="w-4 h-4 text-muted hover:text-muted cursor-help transition-colors" />
                     </button>
                 </div>
             </SectionTitle>
@@ -185,7 +185,7 @@ export const KeysTab: React.FC<KeysTabProps> = ({
                     return (
                         <div key={service.id} className="space-y-2.5">
                             <div className="flex items-center justify-between px-1">
-                                <div className="text-[11px] font-bold text-white/30 uppercase tracking-widest flex items-center gap-2">
+                                <div className="text-[11px] font-bold text-muted uppercase tracking-widest flex items-center gap-2">
                                     {service.label}
                                     {savedStatus[service.id] && <Check className="w-3 h-3 text-emerald-500/50" />}
                                 </div>
@@ -193,7 +193,7 @@ export const KeysTab: React.FC<KeysTabProps> = ({
                                     {modelSlots && modelSlots.length > 0 && (
                                         <button 
                                             onClick={() => setOpenModels(isModelsOpen ? null : service.id)}
-                                            className={`text-[10px] flex items-center gap-1 transition-colors font-bold ${isModelsOpen ? 'text-orange-400' : 'text-white/30 hover:text-muted'}`}
+                                            className={`text-[10px] flex items-center gap-1 transition-colors font-bold ${isModelsOpen ? 'text-accent-ember' : 'text-muted hover:text-muted'}`}
                                         >
                                             <Cpu className="w-2.5 h-2.5" />
                                             {c.settings.customModelLabel || 'Модели AI'}
@@ -201,7 +201,7 @@ export const KeysTab: React.FC<KeysTabProps> = ({
                                     )}
                                     <button 
                                         onClick={() => setOpenGuide(openGuide === service.id ? null : service.id)}
-                                        className={`text-[10px] flex items-center gap-1.5 transition-colors font-bold ${openGuide === service.id ? 'text-cyan-400' : 'text-white/20 hover:text-muted'}`}
+                                        className={`text-[10px] flex items-center gap-1.5 transition-colors font-bold ${openGuide === service.id ? 'text-accent-blue' : 'text-muted hover:text-muted'}`}
                                     >
                                         <HelpCircle className="w-2.5 h-2.5" />
                                         {c.settings.apiKeyHowTo}
@@ -225,12 +225,12 @@ export const KeysTab: React.FC<KeysTabProps> = ({
                                     >
                                         <div className="p-3 mb-2 rounded-xl bg-cyan-500/5 border border-cyan-500/10 space-y-1.5">
                                             {(c.settings.keySteps?.[service.id] || []).map((step: string, i: number) => (
-                                                <div key={i} className="flex items-start gap-2 text-[10px] text-cyan-400/70 font-medium">
+                                                <div key={i} className="flex items-start gap-2 text-[10px] text-accent-blue/70 font-medium">
                                                     <span className="opacity-40">{i+1}.</span>
                                                     <span>{step}</span>
                                                 </div>
                                             ))}
-                                            <a href={service.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[10px] text-cyan-400 hover:text-cyan-300 font-bold mt-1 pt-1 border-t border-cyan-500/10 w-full">
+                                            <a href={service.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[10px] text-accent-blue hover:text-cyan-300 font-bold mt-1 pt-1 border-t border-cyan-500/10 w-full">
                                                 <ExternalLink className="w-2.5 h-2.5" />
                                                 {service.id === 'deepgram' ? 'console.deepgram.com' : c.settings.apiKeyOpenDashboard}
                                             </a>
@@ -246,31 +246,31 @@ export const KeysTab: React.FC<KeysTabProps> = ({
                                         value={service.value} 
                                         onChange={(e) => service.setter(e.target.value)}
                                         placeholder={c.settings.apiKeyPlaceholder}
-                                        className="w-full bg-surface border border-subtle rounded-xl pl-3 pr-20 py-2.5 text-[12px] text-white placeholder-white/20 focus:outline-none focus:border-white/30 transition-colors font-mono"
+                                        className="w-full bg-surface border border-subtle rounded-xl pl-3 pr-20 py-2.5 text-[12px] text-primary placeholder-white/20 focus:outline-none focus:border-white/30 transition-colors font-mono"
                                     />
                                     <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-2">
                                         {service.value && (
                                             <button 
                                                 onClick={() => handleCopy(service.value, service.id)} 
-                                                className="text-white/20 hover:text-muted transition-colors"
+                                                className="text-muted hover:text-muted transition-colors"
                                                 title="Copy API Key"
                                             >
-                                                {copied === service.id ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                                                {copied === service.id ? <Check className="w-3.5 h-3.5 text-success-text" /> : <Copy className="w-3.5 h-3.5" />}
                                             </button>
                                         )}
                                         <button 
                                             onClick={() => setShowKeys((prev) => ({ ...prev, [service.id]: !prev[service.id] }))} 
-                                            className="text-white/20 hover:text-muted transition-colors"
+                                            className="text-muted hover:text-muted transition-colors"
                                         >
                                             {showKeys[service.id] ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
                                         </button>
                                     </div>
                                 </div>
-                                <button onClick={() => handleSaveKey(service.id, service.value)} className={`px-4 py-2.5 rounded-xl text-[11px] font-black uppercase tracking-widest transition-all min-w-[80px] flex justify-center items-center ${savedStatus[service.id] ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : 'bg-surface-hover hover:bg-white/15 text-primary'}`}>
+                                <button onClick={() => handleSaveKey(service.id, service.value)} className={`px-4 py-2.5 rounded-xl text-[11px] font-black uppercase tracking-widest transition-all min-w-[80px] flex justify-center items-center ${savedStatus[service.id] ? 'bg-emerald-500/10 text-success-text border border-emerald-500/20' : 'bg-surface-hover hover:bg-white/15 text-primary'}`}>
                                     {savedStatus[service.id] ? <Check className="w-4 h-4" /> : c.settings.apiKeySave}
                                 </button>
                                 {service.value && (
-                                    <button onClick={() => handleDeleteKey(service.id)} className="w-10 h-10 flex items-center justify-center bg-red-500/5 hover:bg-red-500/10 border border-red-500/10 rounded-xl text-red-500/40 hover:text-red-400 transition-colors shrink-0">
+                                    <button onClick={() => handleDeleteKey(service.id)} className="w-10 h-10 flex items-center justify-center bg-red-500/5 hover:bg-red-500/10 border border-red-500/10 rounded-xl text-red-500/40 hover:text-danger-text transition-colors shrink-0">
                                         <X className="w-4 h-4" strokeWidth={3} />
                                     </button>
                                 )}
@@ -288,7 +288,7 @@ export const KeysTab: React.FC<KeysTabProps> = ({
                                         onChange={(event) => handleSetCustomModel?.('nvidia_stt', event.target.value)}
                                         placeholder={c.settings.nvidiaFunctionIdPlaceholder}
                                         aria-describedby="nvidia-function-id-description"
-                                        className="w-full bg-surface border border-subtle rounded-xl px-3 py-2.5 text-[12px] text-white placeholder-white/20 focus:outline-none focus:border-white/30 transition-colors font-mono"
+                                        className="w-full bg-surface border border-subtle rounded-xl px-3 py-2.5 text-[12px] text-primary placeholder-white/20 focus:outline-none focus:border-white/30 transition-colors font-mono"
                                     />
                                     <p id="nvidia-function-id-description" className="text-[10px] leading-relaxed text-muted">
                                         {c.settings.nvidiaFunctionIdDesc}
@@ -313,16 +313,16 @@ export const KeysTab: React.FC<KeysTabProps> = ({
                                                 return (
                                                     <div key={slotConfig.slot} className="space-y-1.5">
                                                         <div className="flex items-center justify-between text-[11px]">
-                                                            <span className="text-white/80 font-medium">{slotConfig.label}</span>
+                                                            <span className="text-primary font-medium">{slotConfig.label}</span>
                                                             <div className="flex items-center gap-2">
-                                                                <span className="font-mono text-orange-400/90 text-[10px]">
+                                                                <span className="font-mono text-accent-ember/90 text-[10px]">
                                                                     {activeModel}
                                                                 </span>
                                                                 {currentVal && (
                                                                     <button
                                                                         onClick={() => handleSetCustomModel?.(slotConfig.slot, '')}
                                                                         title={c.settings.resetToDefault || 'Сброс'}
-                                                                        className="text-white/30 hover:text-white transition-colors"
+                                                                        className="text-muted hover:text-primary transition-colors"
                                                                     >
                                                                         <RotateCcw className="w-2.5 h-2.5" />
                                                                     </button>
@@ -338,7 +338,7 @@ export const KeysTab: React.FC<KeysTabProps> = ({
                                                                         handleSetCustomModel?.(slotConfig.slot, val === slotConfig.defaultModel ? '' : val);
                                                                     }
                                                                 }}
-                                                                className="bg-surface-hover border border-subtle rounded-lg px-2 py-1.5 text-[11px] text-white/90 focus:outline-none focus:border-white/30 font-mono flex-1 cursor-pointer"
+                                                                className="bg-surface-hover border border-subtle rounded-lg px-2 py-1.5 text-[11px] text-primary focus:outline-none focus:border-white/30 font-mono flex-1 cursor-pointer"
                                                             >
                                                                 {slotConfig.presets.map(p => (
                                                                     <option key={p} value={p}>
@@ -355,7 +355,7 @@ export const KeysTab: React.FC<KeysTabProps> = ({
                                                                     value={currentVal}
                                                                     onChange={(e) => handleSetCustomModel?.(slotConfig.slot, e.target.value)}
                                                                     placeholder={c.settings.customModelPlaceholder || 'deepseek-chat'}
-                                                                    className="flex-1 bg-surface-hover border border-subtle rounded-lg px-2.5 py-1.5 text-[11px] text-white placeholder-white/20 focus:outline-none focus:border-white/30 font-mono"
+                                                                    className="flex-1 bg-surface-hover border border-subtle rounded-lg px-2.5 py-1.5 text-[11px] text-primary placeholder-white/20 focus:outline-none focus:border-white/30 font-mono"
                                                                 />
                                                             )}
                                                         </div>
@@ -371,7 +371,7 @@ export const KeysTab: React.FC<KeysTabProps> = ({
                 })}
             </div>
             <div className="space-y-3 rounded-xl border border-subtle bg-surface/40 p-4">
-                <div className="text-[11px] font-bold text-white/50 uppercase tracking-widest">{c.settings.azureSpeechConfigTitle}</div>
+                <div className="text-[11px] font-bold text-muted uppercase tracking-widest">{c.settings.azureSpeechConfigTitle}</div>
                 <p className="text-[10px] leading-relaxed text-muted">{c.settings.azureSpeechConfigDesc}</p>
                 <label className="block space-y-1.5">
                     <span className="text-[11px] text-muted">{c.settings.azureResourceEndpointLabel}</span>
@@ -380,7 +380,7 @@ export const KeysTab: React.FC<KeysTabProps> = ({
                         value={azureEndpoint}
                         onChange={(event) => setAzureEndpoint(event.target.value)}
                         placeholder={c.settings.azureResourceEndpointPlaceholder}
-                        className="w-full bg-surface border border-subtle rounded-xl px-3 py-2.5 text-[12px] text-white placeholder-white/20 focus:outline-none focus:border-white/30 transition-colors font-mono"
+                        className="w-full bg-surface border border-subtle rounded-xl px-3 py-2.5 text-[12px] text-primary placeholder-white/20 focus:outline-none focus:border-white/30 transition-colors font-mono"
                     />
                 </label>
                 <label className="block space-y-1.5">
@@ -390,10 +390,10 @@ export const KeysTab: React.FC<KeysTabProps> = ({
                         value={azureDeployment}
                         onChange={(event) => setAzureDeployment(event.target.value)}
                         placeholder={c.settings.azureDeploymentPlaceholder}
-                        className="w-full bg-surface border border-subtle rounded-xl px-3 py-2.5 text-[12px] text-white placeholder-white/20 focus:outline-none focus:border-white/30 transition-colors font-mono"
+                        className="w-full bg-surface border border-subtle rounded-xl px-3 py-2.5 text-[12px] text-primary placeholder-white/20 focus:outline-none focus:border-white/30 transition-colors font-mono"
                     />
                 </label>
-                <button onClick={handleSaveAzureConfig} className={`w-full px-4 py-2.5 rounded-xl text-[11px] font-black uppercase tracking-widest transition-all ${savedStatus.azure_speech_config ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : 'bg-surface-hover hover:bg-white/15 text-primary'}`}>
+                <button onClick={handleSaveAzureConfig} className={`w-full px-4 py-2.5 rounded-xl text-[11px] font-black uppercase tracking-widest transition-all ${savedStatus.azure_speech_config ? 'bg-emerald-500/10 text-success-text border border-emerald-500/20' : 'bg-surface-hover hover:bg-white/15 text-primary'}`}>
                     {savedStatus.azure_speech_config ? <Check className="w-4 h-4 mx-auto" /> : c.settings.azureConfigSave}
                 </button>
             </div>

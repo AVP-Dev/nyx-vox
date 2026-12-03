@@ -411,7 +411,7 @@ pub fn run() {
                 tauri::async_runtime::spawn(async move {
                     tokio::time::sleep(std::time::Duration::from_millis(500)).await;
                     if !welcome_seen_captured {
-                        show_window_at_size(&handle, 440.0, 540.0, true);
+                        show_window_at_size(&handle, 580.0, 560.0, true);
                     } else {
                         show_overlay(&handle);
                     }
@@ -457,8 +457,7 @@ pub fn run() {
                         let ah = app_handle.clone();
                         tauri::async_runtime::spawn(async move {
                             let _ =
-                                commands::open_url(ah, "https://nyx-vox.avpdev.com/".to_string())
-                                    .await;
+                                commands::open_url(ah, "https://apps.avpdev.com".to_string()).await;
                         });
                     }
                     "check_updates" => {

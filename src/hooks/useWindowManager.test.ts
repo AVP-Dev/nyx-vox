@@ -58,15 +58,15 @@ describe('useWindowManager', () => {
             { initialProps: opts }
         );
 
-        // Initial mount triggers resizeWindow(320, 48) via auto-resize effect
+        // Initial mount triggers resizeWindow(340, 48) via auto-resize effect
         await vi.waitFor(() => {
-            expect(invoke).toHaveBeenCalledWith('resize_window', { width: 320, height: 48, center: true });
+            expect(invoke).toHaveBeenCalledWith('resize_window', { width: 340, height: 48, center: true });
         });
 
         vi.mocked(invoke).mockClear();
 
         // Calling resizeWindow with identical size should be skipped immediately (FE-3)
-        await result.current.resizeWindow(320, 48);
+        await result.current.resizeWindow(340, 48);
         expect(invoke).not.toHaveBeenCalled();
 
         // Streaming text changes transcriptTextLength repeatedly during recording
@@ -98,13 +98,45 @@ describe('useWindowManager', () => {
         const { result } = renderHook(() => useWindowManager(opts));
 
         await vi.waitFor(() => {
-            expect(invoke).toHaveBeenCalledWith('resize_window', { width: 320, height: 48, center: true });
+            expect(invoke).toHaveBeenCalledWith('resize_window', { width: 340, height: 48, center: true });
         });
 
         vi.mocked(invoke).mockClear();
 
-        // Change to settings dimensions (620, 680)
-        await result.current.resizeWindow(620, 680);
-        expect(invoke).toHaveBeenCalledWith('resize_window', { width: 620, height: 680, center: true });
+        // Change to settings dimensions (620, 660)
+        await result.current.resizeWindow(620, 660);
+        expect(invoke).toHaveBeenCalledWith('resize_window', { width: 620, height: 660, center: true });
+    });
+
+    it('applies rapid native resizes in order while a previous IPC request is pending', async () => {
+        const { invoke } = await import('@tauri-apps/api/core');
+        let completeFirstResize!: () => void;
+        vi.mocked(invoke).mockImplementationOnce(() => new Promise<void>(resolve => {
+            completeFirstResize = resolve;
+        }));
+        const { result } = renderHook(() => useWindowManager({
+            phase: 'idle',
+            isIdle: true,
+            isOverlay: false,
+            isCompact: false,
+            compactResultWindow: false,
+            isVisible: false,
+            showSettings: false,
+            showWelcome: false,
+            showQuickMenu: false,
+            alwaysOnTop: true,
+            transcriptTextLength: 0,
+        }));
+
+        const settingsResize = result.current.resizeWindow(620, 660);
+        const idleResize = result.current.resizeWindow(168, 48);
+        await vi.waitFor(() => expect(invoke).toHaveBeenCalledWith(
+            'resize_window', { width: 620, height: 660, center: true },
+        ));
+        expect(invoke).not.toHaveBeenCalledWith('resize_window', { width: 168, height: 48, center: true });
+
+        completeFirstResize();
+        await Promise.all([settingsResize, idleResize]);
+        expect(invoke).toHaveBeenCalledWith('resize_window', { width: 168, height: 48, center: true });
     });
 });

@@ -2,7 +2,7 @@ import React from 'react';
 import { Globe, Github, Send, Instagram, Linkedin, Bug, Download } from 'lucide-react';
 
 export const PROJECT_LINKS = [
-    { title: 'Официальный сайт', titleEn: 'Official Website', href: 'https://nyx-vox.avpdev.com', icon: <Globe className="w-4 h-4" />, color: 'hover:text-orange-400' },
+    { title: 'Официальный сайт', titleEn: 'Official Website', href: 'https://apps.avpdev.com', icon: <Globe className="w-4 h-4" />, color: 'hover:text-orange-400' },
     { title: 'Репозиторий GitHub', titleEn: 'GitHub Repository', href: 'https://github.com/AVP-Dev/nyx-vox', icon: <Github className="w-4 h-4" />, color: 'hover:text-white' },
     { title: 'История версий (Releases)', titleEn: 'Releases & Changelog', href: 'https://github.com/AVP-Dev/nyx-vox/releases', icon: <Download className="w-4 h-4" />, color: 'hover:text-emerald-400' },
     { title: 'Сообщить об ошибке', titleEn: 'Report an Issue', href: 'https://github.com/AVP-Dev/nyx-vox/issues', icon: <Bug className="w-4 h-4" />, color: 'hover:text-red-400' },

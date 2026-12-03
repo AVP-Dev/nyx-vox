@@ -1,12 +1,14 @@
 import React, { ComponentType } from 'react';
-import { motion } from 'framer-motion';
 
 export const Toggle = ({ checked, onChange }: { checked: boolean; onChange: (v: boolean) => void }) => (
     <button
+        type="button"
+        role="switch"
+        aria-checked={checked}
         onClick={() => onChange(!checked)}
-        className={`w-10 h-6 rounded-full transition-all relative shrink-0 ${checked ? 'bg-emerald-500' : 'bg-surface-hover'}`}
+        className={`w-10 h-6 rounded-full transition-all relative shrink-0 ${checked ? 'bg-accent-blue' : 'bg-surface-hover'}`}
     >
-        <div className={`absolute top-1 w-4 h-4 rounded-full bg-white transition-all ${checked ? 'left-5' : 'left-1'}`} />
+        <div className={`absolute top-1 w-4 h-4 rounded-full bg-app-bg transition-all ${checked ? 'left-5' : 'left-1'}`} />
     </button>
 );
 
@@ -25,36 +27,30 @@ export const SidebarItem = ({
     icon: Icon,
     label,
     onClick,
-    color = "text-white"
+    color = "text-primary"
 }: SidebarItemProps) => (
     <button
+        type="button"
         onClick={() => onClick(id)}
-        className={`relative flex items-center justify-center gap-2.5 px-3 py-2.5 w-full rounded-[18px] transition-all duration-300 group ${
-            active ? 'text-white' : 'text-white/20 hover:text-muted'
+        aria-pressed={active}
+        aria-label={label}
+        className={`flex items-center px-2.5 py-2 w-full min-w-0 overflow-hidden text-left rounded-md border transition-colors ${
+            active ? 'bg-surface border-accent-ember text-primary' : 'border-transparent text-muted hover:bg-surface hover:text-primary'
         }`}
     >
-        {active && (
-            <motion.div
-                layoutId="active-tab"
-                className="absolute inset-0 bg-surface border border-subtle rounded-[18px] shadow-[0_4px_12_rgba(0,0,0,0.2)]"
-                transition={{ type: "spring", bounce: 0.15, duration: 0.5 }}
-            />
-        )}
-        <Icon className={`w-4 h-4 relative z-10 transition-colors duration-300 ${active ? color : 'text-white/20 group-hover:text-muted'}`} />
-        <span className={`text-[11px] font-black relative z-10 whitespace-nowrap tracking-tight transition-all duration-300 ${active ? 'opacity-100' : 'opacity-80'}`}>
-            {label}
-        </span>
+        <Icon className={`size-4 shrink-0 ${active ? color : ''}`} />
+        <span data-sidebar-label className="ml-2 whitespace-nowrap text-xs font-semibold">{label}</span>
     </button>
 );
 
 export const SectionTitle = ({ children }: { children: React.ReactNode }) => (
-    <div className="text-[10px] font-bold text-white/25 uppercase tracking-[0.15em] mb-3 ml-1">
+    <div className="text-[10px] font-bold text-muted uppercase tracking-[0.15em] mb-3 ml-1">
         {children}
     </div>
 );
 
 export const Card = ({ children, className = "" }: { children: React.ReactNode; className?: string }) => (
-    <div className={`p-4 rounded-xl bg-white/4 border border-white/8 ${className}`}>
+    <div className={`p-4 rounded-lg bg-sidebar border border-subtle ${className}`}>
         {children}
     </div>
 );

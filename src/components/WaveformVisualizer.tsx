@@ -1,88 +1,69 @@
 "use client";
 
-import React, { useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { listen } from '@tauri-apps/api/event';
 
-interface WaveformVisualizerProps {
+const COMPACT_BARS = [
+    [6, 'bg-accent-ember'], [12, 'bg-recording'], [16, 'bg-recording'],
+    [12, 'bg-recording'], [6, 'bg-accent-ember'],
+] as const;
+const STANDARD_BARS = [
+    [8, 'bg-muted'], [12, 'bg-accent-ember'], [20, 'bg-recording'],
+    [16, 'bg-accent-ember'], [20, 'bg-recording'], [12, 'bg-accent-ember'], [8, 'bg-muted'],
+] as const;
+
+const QUIET_HEIGHT = 2;
+const DISPLAY_NOISE_FLOOR = 0.008;
+const DISPLAY_PEAK = 0.06;
+const LEVEL_TIMEOUT_MS = 180;
+
+export function WaveformVisualizer({ isActive, compact = false, sttMode }: {
     isActive: boolean;
-}
+    compact?: boolean;
+    sttMode: string;
+}) {
+    const bars = compact ? COMPACT_BARS : STANDARD_BARS;
+    const waveRef = useRef<HTMLDivElement>(null);
 
-const BAR_COUNT = 9;
-const BAR_NATURAL_HEIGHTS = [0.2, 0.4, 0.6, 0.8, 1.0, 0.8, 0.6, 0.4, 0.2];
-
-export function WaveformVisualizer({ isActive }: WaveformVisualizerProps) {
-    const barsRef = useRef<(HTMLDivElement | null)[]>([]);
-    const animFrameRef = useRef<number>(0);
-    const levelRef = useRef<number>(0);
-    const timeRef = useRef<number>(0);
-
-    // Listen to audio-level from Rust cpal
     useEffect(() => {
-        if (!isActive) {
-            barsRef.current.forEach((el, i) => {
-                if (!el) return;
-                const h = BAR_NATURAL_HEIGHTS[i] * 0.1;
-                el.style.height = `${h * 16}px`;
-                el.style.background = `rgba(255,255,255,0.15)`;
-                el.style.boxShadow = 'none';
-            });
-            return;
-        }
+        const wave = waveRef.current;
+        if (!isActive || !wave) return;
 
-        let isMounted = true;
-        let unlisten: (() => void) | null = null;
-        listen<number>('audio-level', (event) => {
-            levelRef.current = event.payload;
-        }).then(fn => {
-            if (!isMounted) {
-                fn();
-            } else {
-                unlisten = fn;
-            }
-        });
+        let mounted = true;
+        let resetTimer: ReturnType<typeof setTimeout>;
+        let unlisten: (() => void) | undefined;
+        const showLevel = (level: number) => wave.style.setProperty('--wave-level', String(level));
 
-        const animate = (t: number) => {
-            timeRef.current = t;
-            const level = levelRef.current;
-
-            barsRef.current.forEach((el, i) => {
-                if (!el) return;
-                const baseH = BAR_NATURAL_HEIGHTS[i];
-                const phase = (i / BAR_COUNT) * Math.PI * 2;
-                const organic = Math.sin((t / 250) + phase) * 0.1;
-                const rawH = (baseH * level * 1.8) + organic * level + baseH * 0.1;
-                const height = Math.min(1.0, Math.max(0.1, rawH));
-
-                el.style.height = `${height * 16}px`;
-                el.style.background = `rgba(255, 255, 255, ${0.3 + height * 0.7})`;
-                el.style.boxShadow = 'none';
-            });
-
-            animFrameRef.current = requestAnimationFrame(animate);
-        };
-
-        animFrameRef.current = requestAnimationFrame(animate);
+        listen<number>('audio-level', ({ payload }) => {
+            if (!mounted) return;
+            // Whisper sends RMS directly. Cloud meters send RMS scaled by ten.
+            const rms = Number.isFinite(payload) ? payload / (sttMode === 'whisper' ? 1 : 10) : 0;
+            const level = Math.max(0, Math.min(1, (rms - DISPLAY_NOISE_FLOOR) / (DISPLAY_PEAK - DISPLAY_NOISE_FLOOR)));
+            showLevel(level);
+            clearTimeout(resetTimer);
+            if (level > 0) resetTimer = setTimeout(() => showLevel(0), LEVEL_TIMEOUT_MS);
+        }).then(dispose => {
+            if (mounted) unlisten = dispose;
+            else dispose();
+        }).catch(error => console.error('[WaveformVisualizer] audio-level listener:', error));
 
         return () => {
-            isMounted = false;
-            cancelAnimationFrame(animFrameRef.current);
-            if (unlisten) unlisten();
+            mounted = false;
+            clearTimeout(resetTimer);
+            wave.style.removeProperty('--wave-level');
+            unlisten?.();
         };
-    }, [isActive]);
+    }, [isActive, sttMode]);
 
     return (
-        <div className="flex items-center justify-center gap-[3px] h-[16px]">
-            {BAR_NATURAL_HEIGHTS.map((baseH, i) => (
-                <div
-                    key={i}
-                    ref={(el) => { barsRef.current[i] = el; }}
-                    className="rounded-full transition-all"
+        <div ref={waveRef} aria-hidden="true" data-waveform className={`flex items-center justify-center ${compact ? 'h-4 gap-0.5' : 'h-5 gap-1'}`}>
+            {bars.map(([height, color], index) => (
+                <span
+                    key={index}
+                    className={`rounded-full motion-safe:transition-transform motion-safe:duration-75 ${compact ? 'w-0.5' : 'w-1'} ${color}`}
                     style={{
-                        width: '3px',
-                        height: `${baseH * 0.1 * 16}px`,
-                        background: `rgba(255,255,255,0.15)`,
-                        transitionDuration: '80ms',
-                        transitionProperty: 'height, background, box-shadow',
+                        height,
+                        transform: `scaleY(calc((${QUIET_HEIGHT} + var(--wave-level, 0) * ${height - QUIET_HEIGHT}) / ${height}))`,
                     }}
                 />
             ))}

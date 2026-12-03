@@ -4,6 +4,16 @@
 
 ---
 
+## 📅 Version 1.7.1
+
+### Desktop Interface
+- Updated the dictation controls, quick menu, result card, Settings, History, and Welcome with shared visual styles and a single window size calculation.
+- Added three centered 36×36 compact states. The recording waveform stays flat in silence and reacts to the input level.
+- Collapsed the Settings sidebar by default, with full labels on hover or keyboard focus. Kept language switching available in RU and EN.
+- Updated the official site link in the tray and app to the shared [apps catalog](https://apps.avpdev.com).
+
+[Detailed release notes](tags/v1.7.1/release.md)
+
 ## 📅 Version 1.7.0
 
 ### 🧠 Lower Idle Memory Use

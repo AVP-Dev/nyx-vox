@@ -4,6 +4,10 @@ This directory contains detailed release notes for every version of NYX Vox.
 
 ## 🏷️ Versions
 
+- [v1.7.1](v1.7.1/release.md) — **Desktop Interface Refresh**
+- [v1.7.0](v1.7.0/release.md) — **Lower Idle Memory Use**
+- [v1.6.3](v1.6.3/release.md) — **macOS Stability & Update Recovery**
+- [v1.6.2](v1.6.2/release.md) — **Native In-App Auto-Updater**
 - [v1.6.1](v1.6.1/release.md) - **Stability, Audio Polishing & Tips** 🛠️
 - [v1.6.0](v1.6.0/release.md) - **Expanded Cloud STT Providers** 🧪
 - [v1.5.1](v1.5.1/release.md) - **Audit Remediation & Stability Hardening** 🚀
@@ -29,6 +33,10 @@ This directory contains detailed release notes for every version of NYX Vox.
 
 ## 🏷️ Версии
 
+- [v1.7.1](v1.7.1/release.md) — **Обновление интерфейса**
+- [v1.7.0](v1.7.0/release.md) — **Снижение потребления памяти в простое**
+- [v1.6.3](v1.6.3/release.md) — **Стабильность macOS и восстановление после обновления**
+- [v1.6.2](v1.6.2/release.md) — **Встроенное автообновление**
 - [v1.6.1](v1.6.1/release.md) — **Стабильность, аудиотракт и советы в UI** 🛠️
 - [v1.6.0](v1.6.0/release.md) — **Новые облачные STT-провайдеры** 🧪
 - [v1.5.1](v1.5.1/release.md) — **Устранение находок аудита и повышение стабильности** 🚀

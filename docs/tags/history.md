@@ -12,6 +12,10 @@
 
 | Version | Date | Focus | Release Notes |
 |---|---|---|---|
+| v1.7.1 | 2026-12 | Desktop Interface Refresh | [v1.7.1](v1.7.1/release.md) |
+| v1.7.0 | 2026-12 | Lower Idle Memory Use | [v1.7.0](v1.7.0/release.md) |
+| v1.6.3 | 2026-11 | macOS Stability & Update Recovery | [v1.6.3](v1.6.3/release.md) |
+| v1.6.2 | 2026-11 | Native In-App Auto-Updater | [v1.6.2](v1.6.2/release.md) |
 | v1.6.1 | 2026-11 | macOS Exit Stability, Noise Gate & Audio Tips | [v1.6.1](v1.6.1/release.md) |
 | v1.5.1 | 2026-10 | Audit Remediation & Stability Hardening | [v1.5.1](v1.5.1/release.md) |
 | v1.5.0 | 2026-09 | Windows Native Support & Groq LPU™ | [v1.5.0](v1.5.0/release.md) |

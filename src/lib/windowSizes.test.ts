@@ -89,9 +89,19 @@ describe('resolveWindowSize', () => {
         expect(result).toEqual([...WINDOW_SIZES.idle]);
     });
 
-    it('returns compact 48x48 when compactResultWindow is true and idle', () => {
+    it('returns compact 36×36 when compactResultWindow is true and idle', () => {
         const result = resolveWindowSize({ ...baseParams, compactResultWindow: true });
-        expect(result).toEqual([...WINDOW_SIZES.compactIdle]);
+        expect(result).toEqual([36, 36]);
+    });
+
+    it.each(['recording', 'processing', 'result'] as const)('uses the 36×36 pill for compact %s', (phase) => {
+        expect(resolveWindowSize({ ...baseParams, phase, isIdle: false, isCompact: true, compactResultWindow: true }))
+            .toEqual([36, 36]);
+    });
+
+    it('keeps the result card when compact mode is enabled without auto-paste', () => {
+        const [width] = resolveWindowSize({ ...baseParams, phase: 'result', isIdle: false, compactResultWindow: true });
+        expect(width).toBe(400);
     });
 
     it('ignores compactResultWindow when quickMenu is open', () => {
@@ -102,19 +112,19 @@ describe('resolveWindowSize', () => {
     it('returns recording size when recording with liveStreamPreview true', () => {
         const result = resolveWindowSize({ ...baseParams, phase: 'recording', isIdle: false, liveStreamPreview: true });
         expect(result).toEqual([...WINDOW_SIZES.recording]);
-        expect(result[0]).toBe(320);
+        expect(result[0]).toBe(340);
     });
 
     it('returns recordingCompact size when recording with liveStreamPreview false', () => {
         const result = resolveWindowSize({ ...baseParams, phase: 'recording', isIdle: false, liveStreamPreview: false });
         expect(result).toEqual([...WINDOW_SIZES.recordingCompact]);
-        expect(result[0]).toBe(220);
+        expect(result[0]).toBe(240);
     });
 
     it('returns recordingCompact size when processing with liveStreamPreview false', () => {
         const result = resolveWindowSize({ ...baseParams, phase: 'processing', isIdle: false, liveStreamPreview: false });
         expect(result).toEqual([...WINDOW_SIZES.recordingCompact]);
-        expect(result[0]).toBe(220);
+        expect(result[0]).toBe(240);
     });
 
     it('prioritizes settings over welcome', () => {

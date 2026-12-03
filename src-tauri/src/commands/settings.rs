@@ -707,7 +707,8 @@ pub async fn open_history_window(app: AppHandle) -> Result<(), String> {
         tauri::WebviewUrl::App("/history".into()),
     )
     .title("NYX Vox - History")
-    .inner_size(800.0, 600.0)
+    .inner_size(520.0, 580.0)
+    .min_inner_size(520.0, 580.0)
     .resizable(true)
     .decorations(false)
     .transparent(true)

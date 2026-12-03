@@ -1,8 +1,7 @@
 "use client";
 
 import React, { Suspense, lazy, useCallback } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
-import { Mic } from 'lucide-react';
+import { motion } from 'framer-motion';
 import { useStore } from '@/store/useStore';
 
 // Hooks
@@ -20,7 +19,7 @@ import { ResultPane } from '@/components/ResultPane';
 import { ActionBar } from '@/components/ActionBar';
 
 // Utilities
-import { windowEntrance, buildContainerVariants } from '@/lib/animations';
+import { usesCompactPill } from '@/lib/windowSizes';
 
 // Lazy-loaded heavy panels
 const SettingsPanel = lazy(() =>
@@ -91,7 +90,7 @@ export default function Home() {
     const isOverlay = settings.showSettings || showWelcome;
     const isCompact = (rec.phase === 'recording' || rec.phase === 'processing')
         || (settings.autoPaste && rec.phase === 'result');
-    const { containerRef, scrollRef } = useWindowManager({
+    const { containerRef, scrollRef, size } = useWindowManager({
         phase: rec.phase,
         isIdle: rec.isIdle,
         isOverlay,
@@ -145,178 +144,140 @@ export default function Home() {
 
     // --- Derived values ---
     const lang = settings.appLanguage;
-    const resultTextLen = transcriptText?.length || 0;
-    const isCompactIdle = compactResultWindow && rec.isIdle && !settings.showQuickMenu;
-    const containerVariants = buildContainerVariants(resultTextLen, isCompactIdle, liveStreamPreview);
+    const compactPill = !isOverlay && !(rec.isIdle && settings.showQuickMenu) && usesCompactPill({
+        compactResultWindow, isIdle: rec.isIdle, isCompact, phase: rec.phase,
+    });
+    const card = (rec.phase === 'result' && !settings.autoPaste) || rec.phase === 'editing';
+    const menu = rec.isIdle && settings.showQuickMenu;
 
     return (
-        <main className="w-screen h-screen flex flex-col items-center justify-start bg-transparent font-sans antialiased overflow-hidden pointer-events-none z-[9999]">
-            <AnimatePresence>
-                {isVisible && (
-                    <motion.div
-                        key="window-wrapper"
-                        initial="hidden"
-                        animate="show"
-                        exit="exit"
-                        variants={windowEntrance}
-                        className="pointer-events-auto flex items-center justify-center origin-top p-0 bg-transparent w-fit h-fit"
-                    >
-                        <motion.div
-                            ref={containerRef}
-                            data-tauri-drag-region
-                            initial={false}
-                            animate={
-                                settings.showSettings ? 'settings'
-                                : (showWelcome ? 'welcome'
-                                : (rec.phase === 'editing' ? 'editing'
-                                : (rec.phase === 'result' && !settings.autoPaste ? 'result'
-                                : (rec.isIdle ? (settings.showQuickMenu ? 'quickMenu' : 'idle')
-                                : 'recording'))))
-                            }
-                            variants={containerVariants}
-                            transition={{ type: "spring", stiffness: 350, damping: 32 }}
-                            className="bg-[#1C1C1E] border border-white/10 flex flex-col relative h-full w-full shadow-none overflow-hidden"
-                            style={{ backdropFilter: 'blur(40px) saturate(200%)' }}
-                        >
-                            <AnimatePresence mode="wait">
-                                {settings.showSettings ? (
-                                    <motion.div key="settings-overlay" initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }} className="w-full h-full flex flex-col">
-                                        <Suspense fallback={<div className="w-full h-full" />}>
-                                            <SettingsPanel
-                                                onClose={() => settings.setShowSettings(false)}
-                                                lang={lang}
-                                                setLang={(v) => { settings.setAppLanguage(v); import('@tauri-apps/api/core').then(({ invoke }) => invoke('set_app_language', { lang: v })); }}
-                                                autoPaste={settings.autoPaste}
-                                                clearOnPaste={settings.clearOnPaste}
-                                                startMinimized={settings.startMinimized}
-                                                onToggleAutoPaste={(v) => { settings.setAutoPaste(v); import('@tauri-apps/api/core').then(({ invoke }) => invoke('set_auto_paste', { enabled: v })); }}
-                                                onToggleClearOnPaste={(v) => { settings.setClearOnPaste(v); import('@tauri-apps/api/core').then(({ invoke }) => invoke('set_clear_on_paste', { enabled: v })); }}
-                                                onToggleStartMinimized={(v) => { settings.setStartMinimized(v); import('@tauri-apps/api/core').then(({ invoke }) => invoke('set_start_minimized', { minimized: v })); }}
-                                                alwaysOnTop={settings.alwaysOnTop}
-                                                onToggleAlwaysOnTop={(v) => { settings.setAlwaysOnTop(v); import('@tauri-apps/api/core').then(({ invoke }) => invoke('set_always_on_top', { enabled: v })); }}
-                                                autoPauseMedia={settings.autoPauseMedia}
-                                                handleToggleAutoPauseMedia={(v) => { settings.setAutoPauseMedia(v); import('@tauri-apps/api/core').then(({ invoke }) => invoke('set_auto_pause', { pause: v })); }}
-                                                formattingStyle={settings.formattingStyle}
-                                                onSetFormattingStyle={(s) => { settings.setFormattingStyle(s); import('@tauri-apps/api/core').then(({ invoke }) => invoke('set_formatting_style', { style: s })); }}
-                                                sttMode={settings.sttMode}
-                                                onSetSttMode={settings.setSttMode}
-                                                formattingMode={settings.formattingMode}
-                                                onSetFormattingMode={settings.handleFormattingModeChange}
-                                                noiseGate={settings.noiseGate}
-                                                onSetNoiseGate={settings.handleSetNoiseGate}
-                                                audioGain={settings.audioGain}
-                                                onSetAudioGain={settings.handleSetAudioGain}
-                                                vadAutoStop={settings.vadAutoStop}
-                                                onToggleVadAutoStop={settings.handleSetVadAutoStop}
-                                                vadSilenceTimeout={settings.vadSilenceTimeout}
-                                                onSetVadSilenceTimeout={settings.handleSetVadSilenceTimeout}
-                                                customModels={settings.customModels}
-                                                handleSetCustomModel={settings.handleSetCustomModel}
+        <main className="w-screen h-screen overflow-hidden bg-transparent font-sans antialiased pointer-events-none">
+            {isVisible && (
+                <div
+                    ref={containerRef}
+                    data-tauri-drag-region
+                    style={{ width: size[0], height: size[1] }}
+                    className={`pointer-events-auto flex flex-col overflow-hidden ${isOverlay || compactPill ? '' : `bg-panel ring-1 ring-inset ring-subtle ${card ? 'rounded-xl p-4 gap-3' : menu ? 'rounded-lg' : 'rounded-full'}`}`}
+                >
+                    {settings.showSettings ? (
+                        <div className="w-full h-full flex flex-col">
+                            <Suspense fallback={<div className="w-full h-full" />}>
+                                <SettingsPanel
+                                    onClose={() => settings.setShowSettings(false)}
+                                    lang={lang}
+                                    onLanguageToggle={settings.handleLanguageToggle}
+                                    autoPaste={settings.autoPaste}
+                                    clearOnPaste={settings.clearOnPaste}
+                                    startMinimized={settings.startMinimized}
+                                    onToggleAutoPaste={(v) => { settings.setAutoPaste(v); import('@tauri-apps/api/core').then(({ invoke }) => invoke('set_auto_paste', { enabled: v })); }}
+                                    onToggleClearOnPaste={(v) => { settings.setClearOnPaste(v); import('@tauri-apps/api/core').then(({ invoke }) => invoke('set_clear_on_paste', { enabled: v })); }}
+                                    onToggleStartMinimized={(v) => { settings.setStartMinimized(v); import('@tauri-apps/api/core').then(({ invoke }) => invoke('set_start_minimized', { minimized: v })); }}
+                                    alwaysOnTop={settings.alwaysOnTop}
+                                    onToggleAlwaysOnTop={(v) => { settings.setAlwaysOnTop(v); import('@tauri-apps/api/core').then(({ invoke }) => invoke('set_always_on_top', { enabled: v })); }}
+                                    autoPauseMedia={settings.autoPauseMedia}
+                                    handleToggleAutoPauseMedia={(v) => { settings.setAutoPauseMedia(v); import('@tauri-apps/api/core').then(({ invoke }) => invoke('set_auto_pause', { pause: v })); }}
+                                    formattingStyle={settings.formattingStyle}
+                                    onSetFormattingStyle={(s) => { settings.setFormattingStyle(s); import('@tauri-apps/api/core').then(({ invoke }) => invoke('set_formatting_style', { style: s })); }}
+                                    sttMode={settings.sttMode}
+                                    onSetSttMode={settings.setSttMode}
+                                    formattingMode={settings.formattingMode}
+                                    onSetFormattingMode={settings.handleFormattingModeChange}
+                                    noiseGate={settings.noiseGate}
+                                    onSetNoiseGate={settings.handleSetNoiseGate}
+                                    audioGain={settings.audioGain}
+                                    onSetAudioGain={settings.handleSetAudioGain}
+                                    vadAutoStop={settings.vadAutoStop}
+                                    onToggleVadAutoStop={settings.handleSetVadAutoStop}
+                                    vadSilenceTimeout={settings.vadSilenceTimeout}
+                                    onSetVadSilenceTimeout={settings.handleSetVadSilenceTimeout}
+                                    customModels={settings.customModels}
+                                    handleSetCustomModel={settings.handleSetCustomModel}
+                                />
+                            </Suspense>
+                        </div>
+                    ) : showWelcome ? (
+                        <div className="w-full h-full flex flex-col">
+                            <Suspense fallback={<div className="w-full h-full" />}>
+                                <WelcomeOverlay
+                                    onClose={() => setShowWelcome(false)}
+                                    appLanguage={lang}
+                                    onLanguageToggle={settings.handleLanguageToggle}
+                                    initialTab={permsMissing ? 'perms' : undefined}
+                                />
+                            </Suspense>
+                        </div>
+                    ) : (
+                        <>
+                            <HeaderBar
+                                compactPill={compactPill}
+                                card={card}
+                                phase={rec.phase}
+                                isRec={rec.isRec}
+                                isProc={rec.isProc}
+                                isIdle={rec.isIdle}
+                                isOverlay={isOverlay}
+                                aiStatus={rec.aiStatus}
+                                formattingStatus={formattingStatus}
+                                lang={lang}
+                                sttMode={settings.sttMode}
+                                formattingMode={settings.formattingMode}
+                                lastActiveFormatting={settings.lastActiveFormatting}
+                                showQuickMenu={settings.showQuickMenu}
+                                transcriptText={transcriptText}
+                                autoPaste={settings.autoPaste}
+                                scrollRef={scrollRef}
+                                onTriggerStart={triggerStart}
+                                onTriggerStop={rec.triggerStop}
+                                onSetShowQuickMenu={settings.setShowQuickMenu}
+                                onSetShowSettings={settings.setShowSettings}
+                                onToggleFormatting={settings.handleFormattingModeChange}
+                                onToggleSTTMode={settings.toggleSTTMode}
+                                onSetPhase={rec.setPhase}
+                                onSetProcessing={setProcessing}
+                                onSetTranscript={setTranscript}
+                            />
+
+                            {card && (
+                                <motion.div data-tauri-drag-region initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} className="flex-1 flex flex-col min-h-0 gap-3">
+                                    {rec.phase === 'editing' ? (
+                                        <div className="flex-1 rounded-lg border border-subtle overflow-hidden bg-surface-inset p-4">
+                                            <textarea
+                                                autoFocus value={transcriptText} onChange={e => setTranscript(e.target.value)}
+                                                onKeyDown={(e) => {
+                                                    // Plain Enter sends the edited text; Shift+Enter inserts a newline (FE-2)
+                                                    if (e.key === 'Enter' && !e.shiftKey) {
+                                                        e.preventDefault();
+                                                        void rec.handlePaste();
+                                                    }
+                                                }}
+                                                className="w-full h-full bg-transparent text-[13px] text-primary leading-relaxed resize-none focus:outline-none custom-scrollbar" spellCheck={false}
                                             />
-                                        </Suspense>
-                                    </motion.div>
-                                ) : showWelcome ? (
-                                    <motion.div key="welcome-overlay" initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }} className="w-full h-full flex flex-col">
-                                        <Suspense fallback={<div className="w-full h-full" />}>
-                                            <WelcomeOverlay
-                                                onClose={() => setShowWelcome(false)}
-                                                appLanguage={lang}
-                                                onLanguageToggle={settings.handleLanguageToggle}
-                                                initialTab={permsMissing ? 'perms' : undefined}
-                                            />
-                                        </Suspense>
-                                    </motion.div>
-                                ) : isCompactIdle ? (
-                                    /* Compact idle bubble — a round mic button only */
-                                    <motion.button
-                                        key="compact-idle"
-                                        initial={{ opacity: 0, scale: 0.8 }}
-                                        animate={{ opacity: 1, scale: 1 }}
-                                        exit={{ opacity: 0, scale: 0.8 }}
-                                        transition={{ type: "spring", stiffness: 350, damping: 28 }}
-                                        onMouseDown={(e) => { e.stopPropagation(); void triggerStart(); }}
-                                        title={lang === 'ru' ? 'Начать запись' : 'Start recording'}
-                                        className="w-10 h-10 m-1 rounded-full flex items-center justify-center bg-white/5 hover:bg-white/10 text-white/70 hover:text-white border border-white/10 transition-all active:scale-90"
-                                    >
-                                        <Mic size={16} />
-                                    </motion.button>
-                                ) : (
-                                    <motion.div key="main-pill" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.3 } }} className="w-full h-full flex flex-col relative px-1 py-1">
-                                        <HeaderBar
-                                            phase={rec.phase}
-                                            isRec={rec.isRec}
-                                            isProc={rec.isProc}
-                                            isIdle={rec.isIdle}
-                                            isOverlay={isOverlay}
-                                            aiStatus={rec.aiStatus}
-                                            formattingStatus={formattingStatus}
+                                        </div>
+                                    ) : (
+                                        <ResultPane
                                             lang={lang}
-                                            sttMode={settings.sttMode}
-                                            formattingMode={settings.formattingMode}
-                                            lastActiveFormatting={settings.lastActiveFormatting}
-                                            showQuickMenu={settings.showQuickMenu}
                                             transcriptText={transcriptText}
-                                            autoPaste={settings.autoPaste}
-                                            scrollRef={scrollRef}
-                                            onTriggerStart={triggerStart}
-                                            onTriggerStop={rec.triggerStop}
-                                            onSetShowQuickMenu={settings.setShowQuickMenu}
-                                            onSetShowSettings={settings.setShowSettings}
-                                            onToggleFormatting={settings.handleFormattingModeChange}
-                                            onToggleSTTMode={settings.toggleSTTMode}
-                                            onSetPhase={rec.setPhase}
-                                            onSetProcessing={setProcessing}
-                                            onSetTranscript={setTranscript}
+                                            onTextSelection={rec.handleTextSelection}
                                         />
+                                    )}
 
-                                        {/* Content Area (Result/Editing) */}
-                                        {(rec.phase === 'result' || rec.phase === 'editing' || rec.phase === 'processing')
-                                            && !((rec.phase === 'result' && settings.autoPaste) || rec.phase === 'processing')
-                                            && !isOverlay && (
-                                            <motion.div data-tauri-drag-region initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} className="flex-1 flex flex-col min-h-0 px-3 pb-3 gap-2">
-                                                {rec.phase === 'editing' ? (
-                                                    <div className="flex-1 rounded-[12px] border border-white/5 overflow-hidden bg-white/[0.03] p-4 pt-1.5">
-                                                        <textarea
-                                                            autoFocus value={transcriptText} onChange={e => setTranscript(e.target.value)}
-                                                            onKeyDown={(e) => {
-                                                                // Plain Enter sends the edited text; Shift+Enter inserts a newline (FE-2)
-                                                                if (e.key === 'Enter' && !e.shiftKey) {
-                                                                    e.preventDefault();
-                                                                    void rec.handlePaste();
-                                                                }
-                                                            }}
-                                                            className="w-full h-full bg-transparent text-[13px] text-white/95 leading-relaxed resize-none focus:outline-none custom-scrollbar" spellCheck={false}
-                                                        />
-                                                    </div>
-                                                ) : (
-                                                    <ResultPane
-                                                        lang={lang}
-                                                        aiStatus={rec.aiStatus}
-                                                        transcriptText={transcriptText}
-                                                        onTextSelection={rec.handleTextSelection}
-                                                    />
-                                                )}
-
-                                                <ActionBar
-                                                    phase={rec.phase}
-                                                    lang={lang}
-                                                    transcriptText={transcriptText}
-                                                    targetApp={targetApp}
-                                                    onToggleEdit={() => rec.setPhase(p => p === 'editing' ? 'result' : 'editing')}
-                                                    onCopy={() => rec.handleCopy()}
-                                                    onReset={() => { setTranscript(''); rec.setPhase('idle'); }}
-                                                    onPaste={() => rec.handlePaste()}
-                                                    onUpdateTarget={() => updateTarget(rec.phase)}
-                                                />
-                                            </motion.div>
-                                        )}
-                                    </motion.div>
-                                )}
-                            </AnimatePresence>
-                        </motion.div>
-                    </motion.div>
-                )}
-            </AnimatePresence>
+                                    <ActionBar
+                                        phase={rec.phase}
+                                        lang={lang}
+                                        transcriptText={transcriptText}
+                                        targetApp={targetApp}
+                                        onToggleEdit={() => rec.setPhase(p => p === 'editing' ? 'result' : 'editing')}
+                                        onCopy={() => rec.handleCopy()}
+                                        onReset={() => { setTranscript(''); rec.setPhase('idle'); }}
+                                        onPaste={() => rec.handlePaste()}
+                                        onUpdateTarget={() => updateTarget(rec.phase)}
+                                    />
+                                </motion.div>
+                            )}
+                        </>
+                    )}
+                </div>
+            )}
         </main>
     );
 }

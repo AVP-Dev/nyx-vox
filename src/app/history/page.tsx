@@ -6,10 +6,10 @@ import { listen } from '@tauri-apps/api/event';
 import { writeText } from '@tauri-apps/plugin-clipboard-manager';
 import {
     Search, Trash2, HardDrive, Cpu,
-    Zap, Trash, Clock, X, Copy,
+    Zap, Trash, X, Copy,
     ArrowLeft, History, AppWindow, Check, CheckCheck
 } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { DICTIONARY as CONTENT } from '@/components/settings/translations';
 
 interface HistoryEntry {
@@ -23,7 +23,6 @@ interface HistoryEntry {
 
 interface HistoryCardProps {
     entry: HistoryEntry;
-    isSelected: boolean;
     isConfirmingDelete: boolean;
     isCopied: boolean;
     onSelect: (entry: HistoryEntry) => void;
@@ -31,18 +30,19 @@ interface HistoryCardProps {
     onCopy: (text: string, id: string, e: React.MouseEvent) => void;
     formattedDate: string;
     unknownAppText: string;
+    lang: 'en' | 'ru';
 }
 
 const HistoryCard = React.memo(function HistoryCard({
     entry,
-    isSelected,
     isConfirmingDelete,
     isCopied,
     onSelect,
     onDelete,
     onCopy,
     formattedDate,
-    unknownAppText
+    unknownAppText,
+    lang,
 }: HistoryCardProps) {
     const handleCardClick = () => {
         onSelect(entry);
@@ -61,58 +61,44 @@ const HistoryCard = React.memo(function HistoryCard({
     return (
         <div
             onClick={handleCardClick}
-            className={`p-4 rounded-2xl border cursor-pointer transition-all duration-150 group relative overflow-hidden active:scale-[0.99] ${
-                isSelected
-                    ? 'bg-orange-600/10 border-orange-500/50 shadow-lg shadow-orange-500/5'
-                    : 'bg-white/3 border-subtle hover:border-strong hover:bg-surface'
-            }`}
+            className="p-4 rounded-lg border border-subtle bg-sidebar cursor-pointer hover:bg-surface hover:border-accent-ember focus-within:border-accent-ember transition-colors"
         >
-            <div className="flex items-start justify-between gap-4 mb-2">
-                <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 rounded-lg bg-surface flex items-center justify-center border border-subtle group-hover:border-strong transition-all">
-                        {entry.engine === 'deepgram' ? <Zap size={14} className="text-amber-400" /> : 
-                         entry.engine === 'whisper' ? <HardDrive size={14} className="text-sky-400" /> :
-                         <Cpu size={14} className="text-emerald-400" />}
-                    </div>
-                    <div>
-                        <div className="text-[11px] font-black uppercase tracking-wider text-primary">{entry.engine}</div>
-                        <div className="text-[9px] font-bold text-white/30 uppercase flex items-center gap-1">
-                            <Clock size={10} /> {formattedDate}
-                        </div>
-                    </div>
-                </div>
-                <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface border border-subtle text-[10px] font-black uppercase tracking-tight text-muted">
-                    <AppWindow size={10} /> {entry.target_app || unknownAppText}
+            <div className="flex items-center gap-2 mb-1">
+                <span className={`rounded-sm bg-panel px-2 py-0.5 text-[10px] leading-[14px] font-bold uppercase ${entry.engine === 'whisper' ? 'text-success-text' : 'text-accent-ember'}`}>
+                    {entry.engine}
+                </span>
+                <span className="min-w-0 truncate font-mono text-xs text-muted" title={formattedDate}>{formattedDate}</span>
+                <span className="min-w-0 truncate font-mono text-xs text-muted ml-auto" title={entry.target_app || unknownAppText}>
+                    {entry.target_app || unknownAppText}
+                </span>
+                <div className="flex shrink-0 gap-1">
+                    <button
+                        onClick={handleCopyClick}
+                        className={`size-7 grid place-items-center rounded-sm border transition-colors ${
+                            isCopied
+                                ? 'bg-emerald-500/20 border-emerald-500/30 text-success-text shadow-sm'
+                                : 'bg-surface-hover border-subtle hover:bg-surface-hover text-muted hover:text-primary'
+                        }`}
+                        title={isCopied ? CONTENT[lang].history.copied : CONTENT[lang].ui.copy}
+                    >
+                        {isCopied ? <Check size={12} /> : <Copy size={12} />}
+                    </button>
+                    <button
+                        onClick={handleDeleteClick}
+                        className={`size-7 grid place-items-center rounded-sm border transition-colors ${
+                            isConfirmingDelete
+                                ? 'bg-recording border-red-600 text-primary'
+                                : 'bg-recording/10 border-red-500/10 hover:bg-recording/20 text-danger-text'
+                        }`}
+                    >
+                        {isConfirmingDelete ? <Check size={12} /> : <Trash size={12} />}
+                    </button>
                 </div>
             </div>
-            <p className="text-[13px] font-bold text-white/70 line-clamp-2 leading-relaxed pr-16 group-hover:pr-20 transition-all">
+            <p className="text-sm text-primary line-clamp-2 leading-[22px]">
                 {entry.final_text}
             </p>
 
-            {/* Action buttons */}
-            <div className="absolute right-2 bottom-2 flex gap-1 transform translate-y-4 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-150">
-                <button 
-                    onClick={handleCopyClick}
-                    className={`p-1.5 rounded-lg border transition-all ${
-                        isCopied
-                            ? 'bg-emerald-500/20 border-emerald-500/30 text-emerald-400 shadow-sm'
-                            : 'bg-surface-hover border-subtle hover:bg-surface-hover text-muted hover:text-white'
-                    }`}
-                    title={isCopied ? 'Скопировано!' : 'Копировать'}
-                >
-                    {isCopied ? <Check size={12} /> : <Copy size={12} />}
-                </button>
-                <button 
-                    onClick={handleDeleteClick}
-                    className={`p-1.5 rounded-lg border transition-all ${
-                        isConfirmingDelete
-                            ? 'bg-red-500 border-red-600 text-white'
-                            : 'bg-red-500/10 border-red-500/10 hover:bg-red-500/20 text-red-500'
-                    }`}
-                >
-                    {isConfirmingDelete ? <Check size={12} /> : <Trash size={12} />}
-                </button>
-            </div>
         </div>
     );
 });
@@ -276,51 +262,48 @@ export default function HistoryPage() {
     const unknownAppText = CONTENT[language].ui.unknownApp;
 
     return (
-        <div className="w-screen h-screen flex flex-col pointer-events-auto overflow-hidden border border-subtle rounded-[28px] relative bg-app-bg text-white select-none">
+        <div className="w-screen h-screen flex flex-col pointer-events-auto overflow-hidden border border-subtle rounded-xl bg-panel p-4 gap-3 text-primary select-none">
             {/* Header */}
-            <div data-tauri-drag-region className="flex items-center justify-between px-6 pt-6 pb-4 shrink-0 z-50">
-                <div className="flex items-center gap-3 pointer-events-none">
-                    <div className="w-10 h-10 rounded-xl bg-orange-600/10 border border-orange-600/20 flex items-center justify-center">
-                        <History className="text-orange-500" size={20} />
-                    </div>
-                    <div>
-                        <h1 className="text-[18px] font-black uppercase italic tracking-wider">{C.title}</h1>
-                        <div className="text-[10px] text-white/30 font-bold tracking-[0.2em] uppercase">{C.entriesCount(entries.length)}</div>
-                    </div>
+            <div data-tauri-drag-region className="flex items-center justify-between gap-2 shrink-0">
+                <div className="flex items-center gap-2 min-w-0 pointer-events-none">
+                    <History className="text-accent-ember shrink-0" size={16} />
+                    <h1 className="text-[15px] font-semibold">{C.title}</h1>
                 </div>
 
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-2 shrink-0">
+                    <span className="font-mono text-xs text-muted tabular-nums">{C.entriesCount(entries.length)}</span>
                     <button
                         onClick={handleClearAll}
-                        className={`p-2.5 rounded-xl border transition-all active:scale-95 flex items-center gap-2 ${
+                        className={`min-w-7 h-7 px-1.5 rounded-sm border transition-colors flex items-center justify-center gap-1 ${
                             isConfirmingClearAll 
-                            ? 'bg-red-500 border-red-600 text-white' 
-                            : 'bg-surface border-subtle text-muted hover:text-red-400 hover:bg-red-400/10 hover:border-red-400/20'
+                            ? 'bg-recording border-red-600 text-primary'
+                            : 'bg-surface border-subtle text-muted hover:text-danger-text hover:bg-red-400/10 hover:border-red-400/20'
                         }`}
                         title={C.clearAll}
                     >
-                        {isConfirmingClearAll ? <Check size={18} /> : <Trash2 size={18} />}
+                        {isConfirmingClearAll ? <Check size={14} /> : <Trash2 size={14} />}
                         {isConfirmingClearAll && <span className="text-[11px] font-bold uppercase">{language === 'ru' ? 'Уверен?' : 'Sure?'}</span>}
                     </button>
                     <button
                         onClick={handleCloseWindow}
-                        className="w-10 h-10 flex items-center justify-center rounded-full bg-surface hover:bg-surface-hover border border-subtle text-white/30 hover:text-white transition-all shadow-lg shrink-0"
+                        aria-label={CONTENT[language].ui.close}
+                        className="window-icon"
                     >
-                        <X size={18} strokeWidth={3} />
+                        <X size={14} />
                     </button>
                 </div>
             </div>
 
             {/* Search Bar */}
-            <div className="px-6 pb-4 shrink-0">
-                <div className="relative group">
-                    <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-white/20 group-focus-within:text-orange-500 transition-colors pointer-events-none" size={16} />
+            <div className="shrink-0">
+                <div className="flex items-center gap-2 rounded-md bg-surface-inset border border-subtle px-3 focus-within:border-accent-ember group">
+                    <Search className="shrink-0 text-muted group-focus-within:text-accent-ember transition-colors pointer-events-none" size={16} />
                     <input 
                         type="text"
                         placeholder={C.search}
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        className="w-full h-12 bg-surface border border-subtle rounded-2xl pl-12 pr-4 text-[13px] font-bold focus:outline-none focus:border-orange-500/50 focus:bg-white/8 transition-all placeholder:text-white/20 select-text"
+                        className="min-w-0 w-full h-9 bg-transparent text-sm focus:outline-none placeholder:text-muted select-text"
                     />
                 </div>
             </div>
@@ -328,7 +311,7 @@ export default function HistoryPage() {
             {/* Main Content */}
             <div className="flex-1 flex min-h-0 relative">
                 {/* List Side */}
-                <div className="flex-1 overflow-y-auto custom-scrollbar px-6 pb-6 space-y-3">
+                {!selectedEntry && <div className="flex-1 min-w-0 overflow-y-auto custom-scrollbar space-y-2">
                     {filteredEntries.length === 0 ? (
                         <div className="flex flex-col items-center justify-center h-full opacity-20 py-20 pointer-events-none">
                             <History size={48} strokeWidth={1} className="mb-4" />
@@ -339,7 +322,6 @@ export default function HistoryPage() {
                             <HistoryCard
                                 key={entry.id}
                                 entry={entry}
-                                isSelected={selectedEntry?.id === entry.id}
                                 isConfirmingDelete={confirmingDeleteId === entry.id}
                                 isCopied={copiedKey === `card-${entry.id}`}
                                 onSelect={handleSelectEntry}
@@ -347,27 +329,26 @@ export default function HistoryPage() {
                                 onCopy={handleCardCopy}
                                 formattedDate={formatDate(entry.timestamp)}
                                 unknownAppText={unknownAppText}
+                                lang={language}
                             />
                         ))
                     )}
-                </div>
+                </div>}
 
                 {/* Details Side (Slide-over Panel) */}
-                <AnimatePresence>
                     {selectedEntry && (
                         <motion.div
-                            initial={{ x: '100%' }}
-                            animate={{ x: 0 }}
-                            exit={{ x: '100%' }}
-                            transition={{ type: 'spring', damping: 28, stiffness: 240 }}
-                            className="absolute inset-y-0 right-0 w-[440px] bg-panel border-l border-subtle shadow-2xl z-50 flex flex-col"
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            transition={{ duration: 0.12 }}
+                            className="min-w-0 flex-1 bg-surface-inset border border-subtle rounded-lg flex flex-col overflow-hidden"
                         >
                             <div className="p-6 border-b border-subtle flex items-center justify-between gap-2">
-                                <button onClick={() => setSelectedEntry(null)} className="p-2 rounded-xl bg-surface hover:bg-surface-hover text-muted hover:text-white transition-all">
+                                <button onClick={() => setSelectedEntry(null)} className="p-2 rounded-xl bg-surface hover:bg-surface-hover text-muted hover:text-primary transition-all">
                                     <ArrowLeft size={18} />
                                 </button>
                                 <div className="text-center flex-1 min-w-0">
-                                    <div className="text-[11px] font-black uppercase tracking-[0.2em] text-white/20">{C.date}</div>
+                                    <div className="text-[11px] font-black uppercase tracking-[0.2em] text-muted">{C.date}</div>
                                     <div className="text-[13px] font-bold truncate">{formatDate(selectedEntry.timestamp)}</div>
                                 </div>
                                 <div className="flex gap-2">
@@ -376,8 +357,8 @@ export default function HistoryPage() {
                                             onClick={() => handleCopy(selectedEntry.raw_text, 'detail-raw')}
                                             className={`flex items-center gap-1.5 px-3 py-2 rounded-xl border transition-all font-black text-[10px] uppercase tracking-wider ${
                                                 copiedKey === 'detail-raw'
-                                                    ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-400'
-                                                    : 'bg-surface-hover border-strong text-muted hover:bg-surface-hover hover:text-white'
+                                                    ? 'bg-emerald-500/20 border-emerald-500/40 text-success-text'
+                                                    : 'bg-surface-hover border-strong text-muted hover:bg-surface-hover hover:text-primary'
                                             }`}
                                             title="Copy raw text"
                                         >
@@ -389,8 +370,8 @@ export default function HistoryPage() {
                                         onClick={() => handleCopy(selectedEntry.final_text, 'detail-final')}
                                         className={`flex items-center gap-1.5 px-4 py-2 rounded-xl border transition-all font-black text-[11px] uppercase tracking-wider ${
                                             copiedKey === 'detail-final'
-                                                ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-400 shadow-lg shadow-emerald-500/10'
-                                                : 'bg-orange-600/10 border-orange-500/20 text-orange-500 hover:bg-orange-600 hover:text-white'
+                                                ? 'bg-emerald-500/20 border-emerald-500/40 text-success-text shadow-lg shadow-emerald-500/10'
+                                                : 'bg-accent-ember/10 border-accent-ember/20 text-accent-ember hover:bg-accent-ember hover:text-primary'
                                         }`}
                                     >
                                         {copiedKey === 'detail-final' ? <CheckCheck size={14} /> : <Copy size={14} />}
@@ -402,17 +383,17 @@ export default function HistoryPage() {
                             <div className="flex-1 overflow-y-auto custom-scrollbar p-6 space-y-6 select-text">
                                 {/* Metadata grid */}
                                 <div className="grid grid-cols-2 gap-3">
-                                    <div className="p-4 rounded-2xl bg-white/3 border border-subtle">
-                                        <div className="text-[9px] font-black text-white/20 uppercase tracking-widest mb-1">{C.engine}</div>
+                                    <div className="p-4 rounded-lg bg-surface border border-subtle">
+                                        <div className="text-[9px] font-black text-muted uppercase tracking-widest mb-1">{C.engine}</div>
                                         <div className="flex items-center gap-2">
                                             {selectedEntry.engine === 'deepgram' ? <Zap size={14} className="text-amber-400" /> : 
                                              selectedEntry.engine === 'whisper' ? <HardDrive size={14} className="text-sky-400" /> :
-                                             <Cpu size={14} className="text-emerald-400" />}
+                                             <Cpu size={14} className="text-success-text" />}
                                             <span className="text-[13px] font-black uppercase">{selectedEntry.engine}</span>
                                         </div>
                                     </div>
-                                    <div className="p-4 rounded-2xl bg-white/3 border border-subtle">
-                                        <div className="text-[9px] font-black text-white/20 uppercase tracking-widest mb-1">{C.app}</div>
+                                    <div className="p-4 rounded-lg bg-surface border border-subtle">
+                                        <div className="text-[9px] font-black text-muted uppercase tracking-widest mb-1">{C.app}</div>
                                         <div className="flex items-center gap-2 min-w-0">
                                             <AppWindow size={14} className="text-muted shrink-0" />
                                             <span className="text-[13px] font-bold truncate opacity-80">{selectedEntry.target_app || unknownAppText}</span>
@@ -424,14 +405,14 @@ export default function HistoryPage() {
                                 <div className="space-y-4">
                                     <div className="space-y-2">
                                         <div className="flex items-center justify-between">
-                                            <div className="text-[10px] font-black text-white/25 uppercase tracking-[0.2em] ml-1">{C.finalText}</div>
+                                            <div className="text-[10px] font-black text-muted uppercase tracking-[0.2em] ml-1">{C.finalText}</div>
                                             {copiedKey === 'detail-final' && (
-                                                <span className="text-[10px] font-bold text-emerald-400 uppercase tracking-wider flex items-center gap-1 animate-pulse">
+                                                <span className="text-[10px] font-bold text-success-text uppercase tracking-wider flex items-center gap-1 animate-pulse">
                                                     <Check size={12} /> {C.copied || 'Скопировано!'}
                                                 </span>
                                             )}
                                         </div>
-                                        <div className="p-5 rounded-2xl bg-white/2 border border-subtle text-[15px] leading-relaxed font-bold text-white/90 selection:bg-orange-500/30">
+                                        <div className="p-5 rounded-lg bg-surface-inset border border-subtle text-[15px] leading-relaxed font-bold text-primary selection:bg-accent-ember/30">
                                             {selectedEntry.final_text}
                                         </div>
                                     </div>
@@ -439,14 +420,14 @@ export default function HistoryPage() {
                                     {selectedEntry.raw_text && selectedEntry.raw_text !== selectedEntry.final_text && (
                                         <div className="space-y-2">
                                             <div className="flex items-center justify-between">
-                                                <div className="text-[10px] font-black text-white/20 uppercase tracking-[0.2em] ml-1">{C.rawText}</div>
+                                                <div className="text-[10px] font-black text-muted uppercase tracking-[0.2em] ml-1">{C.rawText}</div>
                                                 {copiedKey === 'detail-raw' && (
-                                                    <span className="text-[10px] font-bold text-emerald-400 uppercase tracking-wider flex items-center gap-1 animate-pulse">
+                                                    <span className="text-[10px] font-bold text-success-text uppercase tracking-wider flex items-center gap-1 animate-pulse">
                                                         <Check size={12} /> {C.copiedRaw || 'Исходник скопирован!'}
                                                     </span>
                                                 )}
                                             </div>
-                                            <div className="p-5 rounded-2xl bg-white/1 border border-subtle text-[13px] leading-relaxed font-bold text-muted italic selection:bg-orange-500/30">
+                                            <div className="p-5 rounded-lg bg-surface-inset border border-subtle text-[13px] leading-relaxed font-bold text-muted italic selection:bg-accent-ember/30">
                                                 {selectedEntry.raw_text}
                                             </div>
                                         </div>
@@ -457,14 +438,13 @@ export default function HistoryPage() {
                             <div className="p-6 border-t border-subtle">
                                 <button 
                                     onClick={() => handleDelete(selectedEntry.id)}
-                                    className="w-full h-12 flex items-center justify-center gap-3 rounded-2xl bg-red-500/5 hover:bg-red-500 border border-red-500/20 text-red-500 hover:text-white transition-all font-black text-[11px] uppercase tracking-[0.2em]"
+                                    className="w-full h-12 flex items-center justify-center gap-3 rounded-lg bg-recording/5 hover:bg-recording border border-red-500/20 text-danger-text hover:text-primary transition-all font-black text-[11px] uppercase tracking-[0.2em]"
                                 >
                                     <Trash2 size={16} /> {CONTENT[language].ui.reset}
                                 </button>
                             </div>
                         </motion.div>
                     )}
-                </AnimatePresence>
             </div>
         </div>
     );
