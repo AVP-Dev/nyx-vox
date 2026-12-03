@@ -227,6 +227,15 @@ export const DICTIONARY = {
                 '1y': '1 год'
             }
         },
+        recordingErrors: {
+            quota: 'ElevenLabs: исчерпаны кредиты или лимит использования. Проверьте раздел подписки.',
+            auth: 'ElevenLabs отказал в доступе. Проверьте API-ключ, разрешения Scribe и принятие условий в аккаунте.',
+            rate: 'ElevenLabs ограничил частоту или число одновременных запросов. Повторите попытку позже.',
+            service: 'Сервис распознавания ElevenLabs временно недоступен. Повторите попытку позже.',
+            network: 'Не удалось подключиться к ElevenLabs. Проверьте соединение и повторите попытку.',
+            unknown: 'ElevenLabs не вернул результат распознавания.',
+            generic: 'Не удалось завершить распознавание.',
+        },
         ui: {
             aiRefine: 'АИ Чистка',
             startRecording: 'Начать запись',
@@ -237,6 +246,8 @@ export const DICTIONARY = {
             result: 'Результат',
             editor: 'Редактор',
             aiError: 'AI-ошибка',
+            formattingSkipped: 'Форматирование пропущено',
+            formattingChangedWords: 'Форматтер изменил слова. Сохранён текст до форматирования.',
             menu: 'Меню',
             cloud: 'Облако',
             local: 'Локально',
@@ -519,6 +530,15 @@ export const DICTIONARY = {
                 '1y': '1 year'
             }
         },
+        recordingErrors: {
+            quota: 'ElevenLabs has reached a credit or usage limit. Check your subscription.',
+            auth: 'ElevenLabs denied access. Check the API key, Scribe permissions, and accepted terms in your account.',
+            rate: 'ElevenLabs limited the request rate or concurrency. Try again later.',
+            service: 'ElevenLabs speech recognition is temporarily unavailable. Try again later.',
+            network: 'Could not reach ElevenLabs. Check your connection and try again.',
+            unknown: 'ElevenLabs returned no transcript.',
+            generic: 'Speech recognition did not complete.',
+        },
         ui: {
             aiRefine: 'AI Refine',
             startRecording: 'Start recording',
@@ -529,6 +549,8 @@ export const DICTIONARY = {
             result: 'Result',
             editor: 'Editor',
             aiError: 'AI error',
+            formattingSkipped: 'Formatting skipped',
+            formattingChangedWords: 'The formatter changed the words. The text from before formatting was kept.',
             menu: 'Menu',
             cloud: 'Cloud',
             local: 'Local',

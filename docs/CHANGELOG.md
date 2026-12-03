@@ -4,6 +4,14 @@
 
 ---
 
+## 📅 Version 1.7.2
+
+- Adjustable background noise gate defaults to `0.008`.
+- ElevenLabs failures stay visible after dictation.
+- Shared transcript cleanup and formatting preserve recognized words and numbers.
+
+[Detailed release notes](tags/v1.7.2/release.md)
+
 ## 📅 Version 1.7.1
 
 ### Desktop Interface

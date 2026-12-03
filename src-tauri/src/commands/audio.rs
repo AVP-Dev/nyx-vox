@@ -198,17 +198,12 @@ fn spawn_provider_stream(
     api_key: String,
     azure_config: AzureSpeechConfig,
 ) -> tokio::task::JoinHandle<Result<String, String>> {
-    let noise_gate = app
-        .try_state::<crate::state::NoiseGateThreshold>()
-        .and_then(|s| s.0.lock().ok().map(|l| *l))
-        .unwrap_or(0.002);
     let (sender, receiver) = tokio::sync::mpsc::channel(24);
     tokio::spawn(async move {
         let pipe = cloud_stt::pipe_audio_chunks(
             Arc::clone(&audio_state),
             Arc::clone(&recording_flag),
             sender,
-            noise_gate,
         );
         let stream = stream_provider(app, &mode, &api_key, &azure_config, receiver);
         let (pipe_result, stream_result) = tokio::join!(pipe, stream);
@@ -280,18 +275,26 @@ async fn transcribe_elevenlabs_with_fallback<R: tauri::Runtime>(
 ) -> Result<String, String> {
     let realtime_error = match realtime {
         Ok(text) if !text.trim().is_empty() => return Ok(text),
-        Ok(_) => "ElevenLabs realtime returned an empty transcript".to_string(),
-        Err(error) => error,
+        Ok(_) => None,
+        Err(error) if error == elevenlabs::QUOTA_ERROR => return Err(error),
+        Err(error) => Some(error),
     };
+    let preview = preview.unwrap_or_default().trim();
     let Some(wav) = ai_provider::take_recording_wav(app, audio_state, threshold, gain)? else {
-        return Ok(preview.unwrap_or_default().trim().to_string());
+        return match realtime_error {
+            Some(error) => Err(error),
+            None => Ok(preview.to_string()),
+        };
     };
     match elevenlabs::transcribe_batch(wav, api_key, None).await {
         Ok(text) if !text.trim().is_empty() => Ok(text),
-        Ok(_) => Ok(preview.unwrap_or_default().trim().to_string()),
-        Err(error) => Err(format!(
-            "ElevenLabs realtime failed ({realtime_error}); batch fallback failed ({error})"
-        )),
+        Ok(_) => Err(realtime_error
+            .filter(|error| error.starts_with("ELEVENLABS:"))
+            .unwrap_or_else(|| "ELEVENLABS:unknown".into())),
+        Err(error) if error == "ELEVENLABS:unknown" => Err(realtime_error
+            .filter(|error| error.starts_with("ELEVENLABS:"))
+            .unwrap_or(error)),
+        Err(error) => Err(error),
     }
 }
 
@@ -469,7 +472,14 @@ pub async fn start_recording(
             .cloned()
             .flatten()
             .filter(|value| !value.trim().is_empty())
-            .ok_or_else(|| format!("Добавьте ключ {} в настройках.", provider_name(&final_mode)))?;
+            .ok_or_else(|| {
+                if final_mode == "elevenlabs" {
+                    log::warn!("ElevenLabs recording start rejected: API key is missing");
+                    "ELEVENLABS:auth".into()
+                } else {
+                    format!("Добавьте ключ {} в настройках.", provider_name(&final_mode))
+                }
+            })?;
         if final_mode == "nvidia" {
             let models = custom_models.0.lock().map_err(|e| e.to_string())?;
             let function_id = models.get("nvidia_stt").cloned().unwrap_or_default();
@@ -787,36 +797,7 @@ pub async fn stop_recording(
         *lock = String::new();
     }
 
-    let mut final_text = result.clone();
-    log::debug!(
-        "stop_recording: raw result: {:?}",
-        final_text.chars().take(200).collect::<String>()
-    );
-    if final_text.trim().starts_with('{') {
-        if let Ok(json) = serde_json::from_str::<serde_json::Value>(&final_text) {
-            if let Some(content) = json["content"].as_str() {
-                final_text = content.to_string();
-            }
-        }
-    }
-    log::debug!(
-        "stop_recording: after JSON unwrap: {:?}",
-        final_text.chars().take(200).collect::<String>()
-    );
-
-    let pre_cleanup = final_text.clone();
-    final_text =
-        crate::utils::strip_filler_phrases(&crate::utils::clean_repetitive_phrases(&final_text));
-    log::debug!(
-        "stop_recording: after cleanup: {:?}",
-        final_text.chars().take(200).collect::<String>()
-    );
-    if final_text.trim().is_empty() && !pre_cleanup.trim().is_empty() {
-        log::debug!("stop_recording: cleanup stripped all text, falling back to raw");
-        final_text = pre_cleanup;
-    }
-    final_text = crate::transliteration::fix_transliterations(&final_text);
-    log::debug!("stop_recording: final_text len={}", final_text.len());
+    let mut final_text = crate::transcript_text::prepare_transcript(&result);
 
     if !final_text.is_empty() {
         let f_mode = formatting_mode.0.lock().map_err(|e| e.to_string())?.clone();
@@ -857,45 +838,25 @@ pub async fn stop_recording(
                             "✨ Formatting..."
                         },
                     );
-                    let refined = match service {
-                        keys::Service::Gemini => {
-                            ai_provider::gemini_refine_text(
-                                app.clone(),
-                                final_text.clone(),
-                                k,
-                                None,
-                            )
-                            .await
-                        }
-                        keys::Service::Qwen => {
-                            crate::qwen::refine_text(app.clone(), final_text.clone(), k, None).await
-                        }
-                        keys::Service::Deepseek => {
-                            crate::deepseek::refine_text(app.clone(), final_text.clone(), k, None)
-                                .await
-                        }
-                        keys::Service::Groq => {
-                            ai_provider::groq_refine_text(app.clone(), final_text.clone(), k, None)
-                                .await
-                        }
-                        keys::Service::Gigachat => {
-                            crate::gigachat::refine_text(app.clone(), final_text.clone(), k, None)
-                                .await
-                        }
-                        _ => Ok(final_text.clone()),
-                    };
+                    let refined = super::ai::refine_with_provider(
+                        app.clone(),
+                        final_text.clone(),
+                        service,
+                        k,
+                        None,
+                    )
+                    .await;
                     match refined {
                         Ok(text) => {
-                            if !text.trim().is_empty() {
-                                final_text = text;
-                            } else {
-                                log::debug!("stop_recording: formatting returned empty, keeping pre-formatted text");
-                            }
+                            final_text = text;
                             let _ = app.emit("formatting-status", "done");
                         }
                         Err(e) => {
                             let err_str = e.to_string();
-                            let code = if err_str.contains("429") {
+                            let code = if err_str == "FORMATTER_CHANGED_TEXT" {
+                                log::warn!("Formatter changed dictated words; preserving the pre-formatted transcript");
+                                "changed"
+                            } else if err_str.contains("429") {
                                 "429"
                             } else if err_str.contains("403") {
                                 "403"

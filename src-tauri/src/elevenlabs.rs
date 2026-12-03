@@ -9,6 +9,82 @@ use tokio_tungstenite::{connect_async, tungstenite::Message};
 const REALTIME_URL: &str = "wss://api.elevenlabs.io/v1/speech-to-text/realtime";
 const BATCH_URL: &str = "https://api.elevenlabs.io/v1/speech-to-text";
 
+pub const QUOTA_ERROR: &str = "ELEVENLABS:quota";
+
+fn provider_error(code: Option<&str>, status: Option<u16>) -> String {
+    let category = match code {
+        Some("quota_exceeded" | "insufficient_credits") => "quota",
+        Some("auth_error" | "invalid_api_key" | "missing_permissions" | "unaccepted_terms") => {
+            "auth"
+        }
+        Some(
+            "rate_limited"
+            | "rate_limit_exceeded"
+            | "concurrent_limit_exceeded"
+            | "too_many_concurrent_requests"
+            | "commit_throttled"
+            | "queue_overflow",
+        ) => "rate",
+        Some(
+            "resource_exhausted" | "system_busy" | "service_unavailable" | "transcriber_error",
+        ) => "service",
+        _ => match status {
+            Some(401 | 403) => "auth",
+            Some(429) => "rate",
+            Some(500..=599) => "service",
+            _ => "unknown",
+        },
+    };
+    log::warn!("ElevenLabs transcription failed: category={category}, http_status={status:?}");
+    format!("ELEVENLABS:{category}")
+}
+
+fn http_error(status: u16, body: &[u8]) -> String {
+    let parsed = serde_json::from_slice::<Value>(body).ok();
+    let code = parsed.as_ref().and_then(|value| {
+        value
+            .pointer("/detail/status")
+            .and_then(Value::as_str)
+            .or_else(|| value.pointer("/detail/code").and_then(Value::as_str))
+            .or_else(|| value.pointer("/error/code").and_then(Value::as_str))
+            .or_else(|| value.get("code").and_then(Value::as_str))
+    });
+    provider_error(code, Some(status))
+}
+
+fn realtime_error(event: &Value) -> Option<String> {
+    let kind = event.get("message_type")?.as_str()?;
+    match kind {
+        "error"
+        | "auth_error"
+        | "quota_exceeded"
+        | "transcriber_error"
+        | "input_error"
+        | "invalid_request"
+        | "commit_throttled"
+        | "unaccepted_terms"
+        | "rate_limited"
+        | "queue_overflow"
+        | "resource_exhausted"
+        | "session_time_limit_exceeded"
+        | "chunk_size_exceeded"
+        | "insufficient_audio_activity" => {
+            let code = event
+                .get("code")
+                .or_else(|| event.get("error_code"))
+                .and_then(Value::as_str)
+                .unwrap_or(kind);
+            Some(provider_error(Some(code), None))
+        }
+        _ => None,
+    }
+}
+
+fn network_error(error: impl std::fmt::Display) -> String {
+    log::warn!("ElevenLabs transport failed: {error}");
+    "ELEVENLABS:network".into()
+}
+
 pub async fn transcribe_batch(
     audio: Vec<u8>,
     api_key: &str,
@@ -31,13 +107,13 @@ pub async fn transcribe_batch(
         .multipart(form)
         .send()
         .await
-        .map_err(|e| format!("ElevenLabs request failed: {e}"))?;
+        .map_err(network_error)?;
     let status = response.status();
-    let body = response.text().await.map_err(|e| e.to_string())?;
+    let body = response.bytes().await.map_err(network_error)?;
     if !status.is_success() {
-        return Err(cloud_stt::response_error("ElevenLabs", status, &body));
+        return Err(http_error(status.as_u16(), &body));
     }
-    batch_text(&body)
+    batch_text(&String::from_utf8_lossy(&body)).map_err(|_| provider_error(None, None))
 }
 
 pub async fn stream_realtime<R: Runtime>(
@@ -48,9 +124,13 @@ pub async fn stream_realtime<R: Runtime>(
 ) -> Result<String, String> {
     let url = realtime_url(language)?;
     let request = cloud_stt::authorized_websocket_request(&url, "xi-api-key", api_key)?;
-    let (mut socket, _) = connect_async(request)
-        .await
-        .map_err(|e| format!("ElevenLabs WebSocket connection failed: {e}"))?;
+    let (mut socket, _) = connect_async(request).await.map_err(|error| match error {
+        tokio_tungstenite::tungstenite::Error::Http(response) => http_error(
+            response.status().as_u16(),
+            response.body().as_deref().unwrap_or_default(),
+        ),
+        other => network_error(other),
+    })?;
     await_session_started(&mut socket).await?;
     let mut final_text = String::new();
     let mut audio_ended = false;
@@ -67,7 +147,7 @@ pub async fn stream_realtime<R: Runtime>(
                 None => audio_ended = true,
             },
             event = cloud_stt::next_json(&mut socket, "ElevenLabs") => {
-                if let Some(event) = event? {
+                if let Some(event) = event.map_err(network_error)? {
                     apply_event(&app, &event, &mut final_text)?;
                 } else {
                     return Ok(final_text);
@@ -93,14 +173,16 @@ where
             cloud_stt::next_json(socket, "ElevenLabs"),
         )
         .await
-        .map_err(|_| "ElevenLabs session start timed out".to_string())??
-        .ok_or_else(|| "ElevenLabs closed before session_started".to_string())?;
+        .map_err(|_| network_error("session start timed out"))?
+        .map_err(network_error)?
+        .ok_or_else(|| network_error("closed before session_started"))?;
         match event.get("message_type").and_then(Value::as_str) {
             Some("session_started") => return Ok(()),
-            Some("error" | "input_error" | "rate_limited") => {
-                return Err(format!("ElevenLabs: {event}"));
+            _ => {
+                if let Some(error) = realtime_error(&event) {
+                    return Err(error);
+                }
             }
-            _ => {}
         }
     }
 }
@@ -130,13 +212,47 @@ fn batch_text(body: &str) -> Result<String, String> {
 
 #[cfg(test)]
 mod tests {
-    use super::{batch_text, realtime_url};
+    use super::{batch_text, http_error, realtime_error, realtime_url};
+    use serde_json::json;
 
     #[test]
     fn parses_batch_transcript() {
         assert_eq!(
             batch_text(r#"{"text":"recognized speech"}"#).unwrap(),
             "recognized speech"
+        );
+    }
+
+    #[test]
+    fn distinguishes_a_quota_response_from_an_invalid_key() {
+        assert_eq!(
+            http_error(401, br#"{"detail":{"status":"quota_exceeded"}}"#),
+            "ELEVENLABS:quota"
+        );
+        assert_eq!(
+            http_error(401, br#"{"detail":{"status":"invalid_api_key"}}"#),
+            "ELEVENLABS:auth"
+        );
+        assert_eq!(http_error(429, b""), "ELEVENLABS:rate");
+    }
+
+    #[test]
+    fn matches_realtime_quota_and_capacity_events() {
+        assert_eq!(
+            realtime_error(&json!({"message_type":"quota_exceeded"})).as_deref(),
+            Some("ELEVENLABS:quota")
+        );
+        assert_eq!(
+            realtime_error(&json!({"message_type":"queue_overflow"})).as_deref(),
+            Some("ELEVENLABS:rate")
+        );
+        assert_eq!(
+            realtime_error(&json!({"message_type":"resource_exhausted"})).as_deref(),
+            Some("ELEVENLABS:service")
+        );
+        assert_eq!(
+            realtime_error(&json!({"message_type":"committed_transcript"})),
+            None
         );
     }
 
@@ -162,7 +278,7 @@ where
     socket
         .send(Message::Text(message.to_string().into()))
         .await
-        .map_err(|e| format!("ElevenLabs audio send failed: {e}"))
+        .map_err(network_error)
 }
 
 fn apply_event<R: Runtime>(
@@ -191,10 +307,11 @@ fn apply_event<R: Runtime>(
             cloud_stt::emit_interim(app, final_text)?;
             return Ok(true);
         }
-        "error" | "input_error" | "rate_limited" => {
-            return Err(format!("ElevenLabs: {}", event));
+        _ => {
+            if let Some(error) = realtime_error(event) {
+                return Err(error);
+            }
         }
-        _ => {}
     }
     Ok(false)
 }
@@ -216,7 +333,7 @@ async fn finish_stream<R: Runtime>(
             Ok(Ok(Some(event))) if apply_event(app, &event, final_text)? => break,
             Ok(Ok(Some(_))) => {}
             Ok(Ok(None)) | Err(_) => break,
-            Ok(Err(error)) => return Err(error),
+            Ok(Err(error)) => return Err(network_error(error)),
         }
     }
     Ok(final_text.trim().to_string())

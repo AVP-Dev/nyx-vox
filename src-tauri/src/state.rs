@@ -88,6 +88,14 @@ pub struct AutoPaste(pub Mutex<bool>);
 // Noise Gate Threshold
 pub struct NoiseGateThreshold(pub Mutex<f32>);
 
+pub(crate) const DEFAULT_NOISE_GATE: f32 = 0.008;
+
+impl Default for NoiseGateThreshold {
+    fn default() -> Self {
+        Self(Mutex::new(DEFAULT_NOISE_GATE))
+    }
+}
+
 // Audio Gain multiplier (1.0-5.0, default 1.0)
 pub struct AudioGain(pub Mutex<f32>);
 

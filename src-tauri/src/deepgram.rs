@@ -55,6 +55,8 @@ pub fn start_recording<R: Runtime>(
         let samples_ref = Arc::clone(&sample_store);
         let flag_inner = Arc::clone(&flag_cpal);
         let emit_handle = app_stream.clone();
+        let mut background_gate =
+            crate::background_gate::BackgroundGate::for_capture(&emit_handle, actual_sample_rate);
         let mut vad_tracker = crate::utils::VadTracker::new();
 
         let stream = device.build_input_stream(
@@ -65,7 +67,7 @@ pub fn start_recording<R: Runtime>(
                 }
 
                 // Mono conversion
-                let mono: Vec<f32> = data
+                let mut mono: Vec<f32> = data
                     .chunks(channels)
                     .map(|f| f.iter().sum::<f32>() / channels as f32)
                     .collect();
@@ -97,7 +99,7 @@ pub fn start_recording<R: Runtime>(
                     let noise_threshold = emit_handle
                         .try_state::<crate::state::NoiseGateThreshold>()
                         .and_then(|s| s.0.lock().ok().map(|l| *l))
-                        .unwrap_or(0.002);
+                        .unwrap_or(crate::state::DEFAULT_NOISE_GATE);
                     let timeout_sec = emit_handle
                         .try_state::<crate::state::VadSilenceTimeout>()
                         .and_then(|s| s.0.lock().ok().map(|l| *l))
@@ -112,6 +114,7 @@ pub fn start_recording<R: Runtime>(
                     }
                 }
 
+                background_gate.filter(&mut mono);
                 if let Ok(mut lock) = samples_ref.lock() {
                     lock.samples.extend_from_slice(&mono);
                 }

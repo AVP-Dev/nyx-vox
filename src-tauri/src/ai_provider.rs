@@ -197,6 +197,8 @@ fn start_recording_with_interim<R: Runtime>(
         let flag_inner = Arc::clone(&flag_cpal);
         let emit_handle = app_stream.clone();
 
+        let mut background_gate =
+            crate::background_gate::BackgroundGate::for_capture(&emit_handle, actual_sample_rate);
         let mut vad_tracker = crate::utils::VadTracker::new();
         let mut pre_speech_ring = crate::utils::PreSpeechRingBuffer::new(300, actual_sample_rate);
         let mut speech_flushed = false;
@@ -208,7 +210,7 @@ fn start_recording_with_interim<R: Runtime>(
                     return;
                 }
 
-                let mono: Vec<f32> = data
+                let mut mono: Vec<f32> = data
                     .chunks(channels)
                     .map(|f| f.iter().sum::<f32>() / channels as f32)
                     .collect();
@@ -238,7 +240,7 @@ fn start_recording_with_interim<R: Runtime>(
                     let noise_threshold = emit_handle
                         .try_state::<crate::state::NoiseGateThreshold>()
                         .and_then(|s| s.0.lock().ok().map(|l| *l))
-                        .unwrap_or(0.002);
+                        .unwrap_or(crate::state::DEFAULT_NOISE_GATE);
                     let timeout_sec = emit_handle
                         .try_state::<crate::state::VadSilenceTimeout>()
                         .and_then(|s| s.0.lock().ok().map(|l| *l))
@@ -253,6 +255,7 @@ fn start_recording_with_interim<R: Runtime>(
                     }
                 }
 
+                background_gate.filter(&mut mono);
                 if let Ok(mut lock) = samples_ref.lock() {
                     if vad_tracker.speech_started && !speech_flushed {
                         let pre_samples = pre_speech_ring.extract();

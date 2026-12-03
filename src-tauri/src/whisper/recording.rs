@@ -125,6 +125,8 @@ fn spawn_capture_thread(
         let samples_ref = Arc::clone(&sample_store);
         let emit_handle = app_stream.clone();
 
+        let mut background_gate =
+            crate::background_gate::BackgroundGate::for_capture(&emit_handle, sample_rate);
         let mut vad_tracker = crate::utils::VadTracker::new();
         let mut pre_speech_ring = crate::utils::PreSpeechRingBuffer::new(300, sample_rate);
         let mut speech_flushed = false;
@@ -132,7 +134,7 @@ fn spawn_capture_thread(
         let stream = device.build_input_stream(
             &config.into(),
             move |data: &[f32], _: &cpal::InputCallbackInfo| {
-                let mono: Vec<f32> = data
+                let mut mono: Vec<f32> = data
                     .chunks(channels)
                     .map(|chunk| chunk.iter().sum::<f32>() / channels as f32)
                     .collect();
@@ -158,7 +160,7 @@ fn spawn_capture_thread(
                     let noise_threshold = emit_handle
                         .try_state::<crate::state::NoiseGateThreshold>()
                         .and_then(|s| s.0.lock().ok().map(|l| *l))
-                        .unwrap_or(0.002);
+                        .unwrap_or(crate::state::DEFAULT_NOISE_GATE);
                     let timeout_sec = emit_handle
                         .try_state::<crate::state::VadSilenceTimeout>()
                         .and_then(|s| s.0.lock().ok().map(|l| *l))
@@ -173,6 +175,7 @@ fn spawn_capture_thread(
                     }
                 }
 
+                background_gate.filter(&mut mono);
                 if let Ok(mut lock) = samples_ref.lock() {
                     // Pre-speech padding: if speech just started, flush the rolling 300ms pre-speech buffer
                     if vad_tracker.speech_started && !speech_flushed {

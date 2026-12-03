@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 
-async function boot(page: Page, compact = false, live = true) {
-  await page.addInitScript(({ compact, live }) => {
+async function boot(page: Page, compact = false, live = true, failure: string | null = null) {
+  await page.addInitScript(({ compact, live, failure }) => {
     localStorage.setItem('nyx-vox-ui-settings', JSON.stringify({
       version: 0, state: { compactResultWindow: compact, liveStreamPreview: live },
     }));
@@ -34,7 +34,7 @@ async function boot(page: Page, compact = false, live = true) {
             case 'check_microphone_permission':
               return true;
             case 'get_all_settings':
-              return { appLanguage: 'en', autoPaste: false, sttMode: 'whisper' };
+              return { appLanguage: 'en', autoPaste: failure !== null, sttMode: failure ? 'elevenlabs' : 'whisper' };
             case 'get_app_language':
               return 'en';
             case 'get_platform':
@@ -55,6 +55,7 @@ async function boot(page: Page, compact = false, live = true) {
               return [report];
             case 'stop_recording':
               await new Promise(resolve => setTimeout(resolve, 600));
+              if (failure) throw failure;
               return 'Transcript from current dictation';
           }
         },
@@ -66,7 +67,7 @@ async function boot(page: Page, compact = false, live = true) {
         });
       },
     });
-  }, { compact, live });
+  }, { compact, live, failure });
 }
 
 async function emit(page: Page, event: string, payload?: string | number) {
@@ -114,6 +115,22 @@ test('compact dictation keeps a centered visual in all three 36×36 states', asy
   await expect(shell).toHaveText('');
 });
 
+test('ElevenLabs quota errors are visible even when compact dictation and auto-paste are enabled', async ({ page }) => {
+  await boot(page, true, true, 'ELEVENLABS:quota');
+  await page.goto('/');
+  const shell = await windowSize(page, 36, 36);
+  await shell.getByRole('button', { name: 'Start recording' }).click();
+  await emit(page, 'interim-transcription', 'Recognized before the failure');
+  await shell.getByRole('button', { name: 'Stop recording' }).click();
+
+  await expect(shell).toHaveCSS('width', '400px');
+  await page.setViewportSize({ width: 400, height: 300 });
+  await expect(shell.getByRole('alert')).toHaveText('ElevenLabs has reached a credit or usage limit. Check your subscription.');
+  await expect(shell.getByText('Recognized before the failure')).toBeVisible();
+  await shell.getByRole('button', { name: 'Start recording' }).click();
+  await expect(shell.getByRole('alert')).toHaveCount(0);
+});
+
 test('standard recording uses the 240px waveform with seven bars and a separate close button', async ({ page }) => {
   await boot(page, false, false);
   await page.goto('/');
@@ -146,6 +163,8 @@ test('live dictation fits the 340px pill and opens a usable result and editor', 
   await page.getByRole('button', { name: 'Stop recording' }).click();
   await expect(page.locator('[data-result-pane]')).toHaveText('Transcript from current dictation');
   await windowSize(page, 400, 180);
+  await emit(page, 'formatting-status', 'error:changed');
+  await expect(page.getByText('Formatting skipped')).toBeVisible();
   await page.getByTitle('Edit', { exact: true }).click();
   await windowSize(page, 400, 360);
   await expect(page.locator('textarea')).toHaveValue('Transcript from current dictation');

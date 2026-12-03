@@ -605,6 +605,38 @@ pub fn clean_repetitive_phrases(text: &str) -> String {
     current_words.join(" ")
 }
 
+fn is_dictated_number(token: &str) -> bool {
+    token.chars().any(|ch| ch.is_numeric())
+        || matches!(
+            token,
+            "ноль"
+                | "нуль"
+                | "один"
+                | "одна"
+                | "два"
+                | "две"
+                | "три"
+                | "четыре"
+                | "пять"
+                | "шесть"
+                | "семь"
+                | "восемь"
+                | "девять"
+                | "десять"
+                | "zero"
+                | "one"
+                | "two"
+                | "three"
+                | "four"
+                | "five"
+                | "six"
+                | "seven"
+                | "eight"
+                | "nine"
+                | "ten"
+        )
+}
+
 /// Collapses repeating n-grams (1 to 8 words) that repeat 2 or more times consecutively.
 /// Example: "в принципе, в принципе, в принципе..." -> "в принципе."
 /// Example: "hello hello" -> "hello"
@@ -636,6 +668,9 @@ pub fn collapse_ngram_repetitions(words: &[&str]) -> Vec<String> {
             }
 
             let pattern = &norm[i..i + l];
+            if pattern.iter().any(|token| is_dictated_number(token)) {
+                break;
+            }
             let mut count = 1;
             while i + (count + 1) * l <= n {
                 let candidate = &norm[i + count * l..i + (count + 1) * l];

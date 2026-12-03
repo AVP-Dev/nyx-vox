@@ -59,7 +59,7 @@ export function useSettings(): SettingsState & SettingsActions {
     const [startMinimized, setStartMinimized] = useState(false);
     const [alwaysOnTop, setAlwaysOnTop] = useState(true);
     const [autoPauseMedia, setAutoPauseMedia] = useState(false);
-    const [noiseGate, setNoiseGate] = useState(0.002);
+    const [noiseGate, setNoiseGate] = useState(0.008);
     const [audioGain, setAudioGain] = useState(1.0);
     const [formattingMode, setFormattingMode] = useState<FormattingMode>('none');
     const [lastActiveFormatting, setLastActiveFormatting] = useState<Exclude<FormattingMode, 'none'>>('gemini');

@@ -11,9 +11,28 @@ export interface UseRecordingOptions {
     updateTarget: (phase: Phase) => Promise<void>;
 }
 
+function elevenLabsFailure(error: unknown) {
+    const code = typeof error === 'string' ? /^ELEVENLABS:(\w+)/.exec(error)?.[1] : undefined;
+    switch (code) {
+        case 'quota':
+        case 'auth':
+        case 'rate':
+        case 'service':
+        case 'network':
+            return code;
+        case undefined:
+            return null;
+        default:
+            return 'unknown';
+    }
+}
+
+type RecordingFailure = NonNullable<ReturnType<typeof elevenLabsFailure>> | 'generic';
+
 export function useRecording(opts: UseRecordingOptions) {
     const { transcriptText, setProcessing, setTranscript } = useStore();
     const [aiStatus, setAiStatus] = useState('');
+    const [recordingFailure, setRecordingFailure] = useState<RecordingFailure | null>(null);
     const [phase, setPhase] = useState<Phase>('idle');
     const isRec = phase === 'recording';
     const isProc = phase === 'processing';
@@ -36,11 +55,20 @@ export function useRecording(opts: UseRecordingOptions) {
         // (no network/key/model) doesn't destroy the existing transcript.
         try {
             await invoke('start_recording');
+            setRecordingFailure(null);
             setTranscript('');
             setAiStatus('');
             setPhase('recording');
         } catch (err) {
             console.error('start_recording failed:', err);
+            const failure = elevenLabsFailure(err);
+            if (failure) {
+                setAiStatus('');
+                setRecordingFailure(failure);
+                setPhase('result');
+                return;
+            }
+            setRecordingFailure(null);
             const msg = `Ошибка: ${err}`;
             // Keep the previous transcript if there is one — surface the
             // failure through the status area instead of wiping the text.
@@ -68,24 +96,9 @@ export function useRecording(opts: UseRecordingOptions) {
                 !currentLiveText.startsWith('Error') && 
                 currentLiveText.trim().length > 0);
 
-            const rawText = await invoke<string>('stop_recording', {
+            const processedText = await invoke<string>('stop_recording', {
                 streamedText: hasValidLiveText ? currentLiveText : null,
             });
-
-            let processedText = rawText;
-            if (rawText && (rawText.startsWith('{') || rawText.startsWith('['))) {
-                try {
-                    const parsed = JSON.parse(rawText);
-                    processedText = parsed.content || parsed.text || rawText;
-                } catch {
-                    // Response looks like JSON but parsing failed, use as raw string
-                }
-            }
-
-            // If backend STT returned empty or failed, fallback to the full live streaming text
-            if (!processedText && hasValidLiveText) {
-                processedText = currentLiveText;
-            }
 
             if (processedText) {
                 setTranscript(processedText);
@@ -105,10 +118,9 @@ export function useRecording(opts: UseRecordingOptions) {
         } catch (err) {
             if (err === 'ALREADY_IDLE') return;
             console.error('stop_recording failed:', err);
-            const errMsg = `Ошибка: ${err}`;
-            setAiStatus(errMsg);
-            setPhase('idle');
-            setTimeout(() => setAiStatus(''), 2500);
+            setAiStatus('');
+            setRecordingFailure(elevenLabsFailure(err) || 'generic');
+            setPhase('result');
         } finally {
             setProcessing(false);
         }
@@ -163,7 +175,7 @@ export function useRecording(opts: UseRecordingOptions) {
 
     return {
         phase, setPhase, phaseRef,
-        aiStatus, setAiStatus,
+        aiStatus, setAiStatus, recordingFailure,
         isRec, isProc, isIdle,
         triggerStart, triggerStop, handlePaste,
         handleCopy, handleTextSelection,

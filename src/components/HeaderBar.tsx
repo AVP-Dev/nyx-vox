@@ -81,8 +81,9 @@ export function HeaderBar(props: HeaderBarProps) {
     }, [transcriptText, scrollRef]);
 
     const labels = DICTIONARY[lang].ui;
+    const formattingChangedWords = formattingStatus === 'error:changed';
     const micLabel = isRec ? labels.stopRecording : labels.startRecording;
-    const triggerMic = () => void (isIdle ? onTriggerStart() : onTriggerStop());
+    const triggerMic = () => void (isRec ? onTriggerStop() : onTriggerStart());
 
     if (compactPill) {
         const busy = !isIdle && !isRec;
@@ -114,6 +115,7 @@ export function HeaderBar(props: HeaderBarProps) {
             <button
                 type="button"
                 aria-label={micLabel}
+                disabled={isProc}
                 onClick={triggerMic}
                 className={isRec ? 'size-8 shrink-0 grid place-items-center rounded-full bg-recording text-primary' : 'window-icon'}
             >
@@ -165,14 +167,21 @@ export function HeaderBar(props: HeaderBarProps) {
                                 {aiStatus && <span role="status" title={aiStatus} className="min-w-0 truncate text-xs text-muted">{aiStatus}</span>}
                                 {formattingStatus?.startsWith('error') && (
                                     <motion.div
+                                        role={formattingChangedWords ? 'status' : undefined}
+                                        aria-label={formattingChangedWords ? labels.formattingChangedWords : undefined}
+                                        title={formattingChangedWords ? labels.formattingChangedWords : undefined}
                                         initial={{ opacity: 0 }}
                                         animate={{ opacity: [0.7, 1, 0.7] }}
                                         transition={{ opacity: { duration: 3, repeat: Infinity, ease: "easeInOut" } }}
                                         className="flex items-center gap-1 px-2 py-0.5 rounded-md bg-recording/10 border border-red-500/20 shadow-[0_0_10px_rgba(239,68,68,0.05)] h-[18px]"
                                     >
                                         <span className="text-[9px] font-bold text-danger-text uppercase tracking-wider flex items-center leading-none">
-                                            {labels.aiError}
-                                            <span className="ml-1 opacity-60 font-medium whitespace-nowrap">({formattingStatus.split(':')[1] || 'Err'})</span>
+                                            {formattingChangedWords ? labels.formattingSkipped : (
+                                                <>
+                                                    {labels.aiError}
+                                                    <span className="ml-1 opacity-60 font-medium whitespace-nowrap">({formattingStatus.split(':')[1] || 'Err'})</span>
+                                                </>
+                                            )}
                                         </span>
                                     </motion.div>
                                 )}

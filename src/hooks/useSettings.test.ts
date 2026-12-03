@@ -57,6 +57,19 @@ describe('useSettings', () => {
         expect(invoke).toHaveBeenCalledWith('set_audio_gain', { gain: 2.5 });
     });
 
+    it('starts the Noise Gate slider at 0.008 until saved settings are loaded', async () => {
+        const { invoke } = await import('@tauri-apps/api/core');
+        const { result } = renderHook(() => useSettings());
+
+        expect(result.current.noiseGate).toBe(0.008);
+
+        act(() => {
+            result.current.setNoiseGate(0.004);
+        });
+        expect(result.current.noiseGate).toBe(0.004);
+        expect(invoke).not.toHaveBeenCalled();
+    });
+
     it('updates noiseGate state immediately and debounces IPC call (FE-8)', async () => {
         const { invoke } = await import('@tauri-apps/api/core');
         const { result } = renderHook(() => useSettings());

@@ -1,5 +1,6 @@
 mod ai_provider;
 mod azure_speech;
+mod background_gate;
 mod cloud_stt;
 mod commands;
 mod deepgram;
@@ -15,6 +16,7 @@ mod prompts;
 mod qwen;
 mod speechmatics;
 mod state;
+mod transcript_text;
 mod transliteration;
 mod tray;
 mod utils;
@@ -177,7 +179,7 @@ pub fn run() {
             app.manage(WhisperModel(Mutex::new(WhisperModelType::default())));
             app.manage(AutoPause(Mutex::new(false)));
             app.manage(AutoPaste(Mutex::new(true)));
-            app.manage(NoiseGateThreshold(Mutex::new(0.002)));
+            app.manage(NoiseGateThreshold::default());
             app.manage(AudioGain(Mutex::new(1.0)));
             app.manage(AlwaysOnTop(Mutex::new(true)));
             app.manage(TargetApp(Mutex::new((

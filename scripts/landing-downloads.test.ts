@@ -70,7 +70,7 @@ test('shows the Homebrew command before the version picker and offers curl along
     const commands = install?.querySelectorAll('code');
     expect(install?.compareDocumentPosition(page.querySelector('#download-picker')!)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     expect(commands?.[0]?.textContent).toBe('brew install --cask AVP-Dev/apps/nyx-vox');
-    expect(commands?.[1]?.textContent).toBe('curl -fsSL https://nyx-vox.avpdev.com/install.sh | /bin/bash');
+    expect(commands?.[1]?.textContent).toBe('curl -fsSL https://raw.githubusercontent.com/AVP-Dev/nyx-vox/main/docs/install.sh | /bin/bash');
     expect(install?.querySelectorAll('button[onclick="copyCommand(this)"]')).toHaveLength(2);
 });
 
@@ -98,5 +98,5 @@ test('uses copy buttons for installation without linking to the script file', ()
     expect(install?.querySelector('a[href$="install.sh"]')).toBeNull();
     expect(install?.querySelector('a[href$="homebrew-apps"]')).toBeNull();
     expect(install?.querySelectorAll('button[onclick="copyCommand(this)"]')).toHaveLength(3);
-    expect(install?.textContent).toContain('curl -fsSL https://nyx-vox.avpdev.com/install.sh | /bin/bash');
+    expect(install?.textContent).toContain('curl -fsSL https://raw.githubusercontent.com/AVP-Dev/nyx-vox/main/docs/install.sh | /bin/bash');
 });

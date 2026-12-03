@@ -16,6 +16,7 @@ import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts';
 // Components
 import { HeaderBar } from '@/components/HeaderBar';
 import { ResultPane } from '@/components/ResultPane';
+import { DICTIONARY } from '@/components/settings/translations';
 import { ActionBar } from '@/components/ActionBar';
 
 // Utilities
@@ -88,8 +89,12 @@ export default function Home() {
 
     // --- Window Manager ---
     const isOverlay = settings.showSettings || showWelcome;
+    const failureMessage = rec.recordingFailure
+        ? DICTIONARY[settings.appLanguage].recordingErrors[rec.recordingFailure]
+        : '';
+    const autoPasteResult = settings.autoPaste && !failureMessage;
     const isCompact = (rec.phase === 'recording' || rec.phase === 'processing')
-        || (settings.autoPaste && rec.phase === 'result');
+        || (autoPasteResult && rec.phase === 'result');
     const { containerRef, scrollRef, size } = useWindowManager({
         phase: rec.phase,
         isIdle: rec.isIdle,
@@ -102,7 +107,7 @@ export default function Home() {
         showWelcome,
         showQuickMenu: settings.showQuickMenu,
         alwaysOnTop: settings.alwaysOnTop,
-        transcriptTextLength: transcriptText?.length || 0,
+        transcriptTextLength: (transcriptText?.length || 0) + failureMessage.length,
     });
 
     // --- Tauri Events ---
@@ -147,7 +152,7 @@ export default function Home() {
     const compactPill = !isOverlay && !(rec.isIdle && settings.showQuickMenu) && usesCompactPill({
         compactResultWindow, isIdle: rec.isIdle, isCompact, phase: rec.phase,
     });
-    const card = (rec.phase === 'result' && !settings.autoPaste) || rec.phase === 'editing';
+    const card = (rec.phase === 'result' && !autoPasteResult) || rec.phase === 'editing';
     const menu = rec.isIdle && settings.showQuickMenu;
 
     return (
@@ -224,7 +229,7 @@ export default function Home() {
                                 lastActiveFormatting={settings.lastActiveFormatting}
                                 showQuickMenu={settings.showQuickMenu}
                                 transcriptText={transcriptText}
-                                autoPaste={settings.autoPaste}
+                                autoPaste={autoPasteResult}
                                 scrollRef={scrollRef}
                                 onTriggerStart={triggerStart}
                                 onTriggerStop={rec.triggerStop}
@@ -257,6 +262,7 @@ export default function Home() {
                                         <ResultPane
                                             lang={lang}
                                             transcriptText={transcriptText}
+                                            failureMessage={failureMessage}
                                             onTextSelection={rec.handleTextSelection}
                                         />
                                     )}
