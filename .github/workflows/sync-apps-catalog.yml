@@ -1,0 +1,24 @@
+name: Sync release to apps catalog
+
+on:
+  workflow_run:
+    workflows: [Release]
+    types: [completed]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  dispatch:
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Refresh apps.avpdev.com
+        env:
+          GH_TOKEN: ${{ secrets.APPS_CATALOG_DISPATCH_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::Set APPS_CATALOG_DISPATCH_TOKEN with Actions write access to AVP-Dev/apps.avpdev.com."
+            exit 1
+          fi
+          gh workflow run sync-catalog.yml --repo AVP-Dev/apps.avpdev.com --ref main
