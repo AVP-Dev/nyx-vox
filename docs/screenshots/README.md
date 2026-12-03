@@ -1,6 +1,6 @@
 # NYX Vox — Screenshot Directory & Asset Specs
 
-This directory is designated for high-resolution retina application screenshots (2x DPI, PNG format) showcased in `README.md`, `README.ru.md`, and the landing page (`docs/index.html`).
+The English and Russian READMEs share two animated demos (800×520 GIF) and three static previews (960×720 PNG). The table below describes optional screenshots for future documentation.
 
 ## Recommended Image Names & States
 

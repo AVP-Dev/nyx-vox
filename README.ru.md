@@ -106,13 +106,17 @@ NYX Vox форматирует сырой текст с полным сохра�
 
 ---
 
-## 🎬 Интерактивная демонстрация работы
+## Превью интерфейса
 
-<div align="center">
-  <img src="./docs/demo.ru.gif" alt="Демонстрация работы NYX Vox" width="700" />
-  <br/>
-  <sub><i>Универсальный live-стриминг &bull; Анимированная звуковая волна &bull; 100% Дословный ИИ &bull; Нативная автовставка в активное окно</i></sub>
-</div>
+<img src="./docs/screenshots/live-streaming.gif" alt="Распознавание в реальном времени" width="680" />
+
+<img src="./docs/screenshots/standard-waveform.gif" alt="Запись со звуковой волной" width="680" />
+
+<img src="./docs/screenshots/result-quick-menu.png" alt="Результат и быстрое меню" width="680" />
+
+<img src="./docs/screenshots/settings-engines.png" alt="Настройки движков" width="680" />
+
+<img src="./docs/screenshots/dictation-history.png" alt="История диктовки" width="680" />
 
 ---
 
@@ -131,42 +135,6 @@ NYX Vox форматирует сырой текст с полным сохра�
 - **Сворачиваемая панель настроек** — По умолчанию видны иконки. Полные подписи появляются при наведении или фокусе с клавиатуры.
 - 📂 **Локальная история с поиском**: сохранение всех диктовок с указанием времени, длительности и использованного движка.
 - 🔇 **Защита от галлюцинаций**: аппаратная обрезка пауз тишины (`trim_silence`) и авто-пауза мультимедиа во время диктовки.
-
----
-
-## 🖥️ Создан для macOS: Галерея интерфейса
-
-<table align="center" width="100%">
-  <tr>
-    <td width="50%" align="center">
-      <b>🎙️ Живой стриминг распознавания</b><br/><br/>
-      <img src="./docs/screenshots/recording_ru.png" alt="Живой стриминг распознавания" width="100%" />
-    </td>
-    <td width="50%" align="center">
-      <b>✨ 100% Дословный результат и автовставка</b><br/><br/>
-      <img src="./docs/screenshots/result_ru.png" alt="Форматированный результат и вставка" width="100%" />
-    </td>
-  </tr>
-  <tr>
-    <td colspan="2" align="center">
-      <br/>
-      <b>⚡ Центр управления STT-движками и AI-моделями</b><br/><br/>
-      <img src="./docs/screenshots/engines_ru.png" alt="Центр движков и AI-моделей" width="100%" />
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" align="center">
-      <br/>
-      <b>🔒 Защищенный сейф API-ключей (AES-256)</b><br/><br/>
-      <img src="./docs/screenshots/keys_ru.png" alt="Защищенный сейф ключей" width="100%" />
-    </td>
-    <td width="50%" align="center">
-      <br/>
-      <b>🎛️ Калибровка звука и права macOS</b><br/><br/>
-      <img src="./docs/screenshots/perms_ru.png" alt="Калибровка звука и права доступа" width="100%" />
-    </td>
-  </tr>
-</table>
 
 ---
 

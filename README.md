@@ -106,13 +106,17 @@ NYX Vox formats raw transcriptions with zero rewriting, preserving your exact wo
 
 ---
 
-## 🎬 Live Interactive Demo
+## Interface previews
 
-<div align="center">
-  <img src="./docs/demo.gif" alt="NYX Vox Live Interactive Demo" width="700" />
-  <br/>
-  <sub><i>Universal Live Streaming &bull; Real-time Waveform &bull; 100% Verbatim AI Formatting &bull; Direct Auto-Paste into Active App</i></sub>
-</div>
+<img src="./docs/screenshots/live-streaming.gif" alt="Live transcription" width="680" />
+
+<img src="./docs/screenshots/standard-waveform.gif" alt="Recording waveform" width="680" />
+
+<img src="./docs/screenshots/result-quick-menu.png" alt="Result and quick menu" width="680" />
+
+<img src="./docs/screenshots/settings-engines.png" alt="Engine settings" width="680" />
+
+<img src="./docs/screenshots/dictation-history.png" alt="Dictation history" width="680" />
 
 ---
 
@@ -131,42 +135,6 @@ NYX Vox formats raw transcriptions with zero rewriting, preserving your exact wo
 - **Collapsible Settings sidebar** — Icons by default, full labels on hover or keyboard focus.
 - 📂 **Local Searchable History**: Retain and search previous voice notes with duration, timestamp, and model badges.
 - 🔇 **Anti-Hallucination Guard**: Automatic acoustic silence trimming (`trim_silence`) and media auto-pause during dictation.
-
----
-
-## 🖥️ Crafted for macOS: Interface Showcase
-
-<table align="center" width="100%">
-  <tr>
-    <td width="50%" align="center">
-      <b>🎙️ Live Speech Streaming</b><br/><br/>
-      <img src="./docs/screenshots/recording.png" alt="NYX Vox Live Speech Streaming" width="100%" />
-    </td>
-    <td width="50%" align="center">
-      <b>✨ 100% Verbatim Result & Auto-Paste</b><br/><br/>
-      <img src="./docs/screenshots/result.png" alt="NYX Vox Formatted Result" width="100%" />
-    </td>
-  </tr>
-  <tr>
-    <td colspan="2" align="center">
-      <br/>
-      <b>⚡ Speech-to-Text & AI Refinement Hub</b><br/><br/>
-      <img src="./docs/screenshots/engines.png" alt="NYX Vox Engines and AI Models Hub" width="100%" />
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" align="center">
-      <br/>
-      <b>🔒 Hardware-Bound Encrypted Key Vault</b><br/><br/>
-      <img src="./docs/screenshots/keys.png" alt="NYX Vox AES-256 Key Vault" width="100%" />
-    </td>
-    <td width="50%" align="center">
-      <br/>
-      <b>🎛️ Audio Calibration & macOS Permissions</b><br/><br/>
-      <img src="./docs/screenshots/perms.png" alt="NYX Vox Permissions and Audio" width="100%" />
-    </td>
-  </tr>
-</table>
 
 ---
 
