@@ -1063,6 +1063,48 @@ pub fn deduplicate_chunk_boundary(committed: &str, tail: &str) -> String {
     clean_repetitive_phrases(&combined)
 }
 
+/// Drops trailing words that mark an utterance cut mid-phrase. A streamed
+/// preview freezes at the moment of stop, which regularly lands on a function
+/// word («…и», «…в», «…ну»); the user never finished that word, so it must not
+/// appear in the final text. Also drops a dangling hyphen from a cut stutter.
+pub fn trim_incomplete_tail(text: &str) -> String {
+    const TAIL_FILLERS: [&str; 27] = [
+        "и", "в", "во", "с", "со", "к", "ко", "по", "на", "за", "из", "от", "до", "у", "о", "об",
+        "не", "ну", "а", "но", "что", "как", "это", "э", "the", "a", "an",
+    ];
+    let mut trimmed = text.trim_end();
+    // A hesitation or a cut stutter leaves «э…», «ф-», «э» at the very end.
+    loop {
+        let stripped = trimmed
+            .trim_end_matches(['…'])
+            .trim_end()
+            .trim_end_matches(['-', '–', '—'])
+            .trim_end();
+        if stripped.len() == trimmed.len() {
+            break;
+        }
+        trimmed = stripped;
+    }
+    if trimmed.is_empty() {
+        return String::new();
+    }
+    let mut words: Vec<&str> = trimmed.split_whitespace().collect();
+    while let Some(last) = words.last() {
+        let bare = last
+            .trim_end_matches(['.', ',', '!', '?', ':', ';', '…'])
+            .to_lowercase();
+        if TAIL_FILLERS.contains(&bare.as_str()) {
+            words.pop();
+        } else {
+            break;
+        }
+    }
+    if words.is_empty() {
+        return String::new();
+    }
+    words.join(" ")
+}
+
 pub fn strip_filler_phrases(text: &str) -> String {
     use regex::Regex;
     use std::sync::OnceLock;
@@ -1191,6 +1233,49 @@ pub fn app_language<R: tauri::Runtime>(app: &tauri::AppHandle<R>) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    // ── trim_incomplete_tail ────────────────────────────────────────────────
+
+    #[test]
+    fn tail_filler_words_are_trimmed() {
+        assert_eq!(trim_incomplete_tail("Мы обсудим проект и"), "Мы обсудим проект");
+        assert_eq!(trim_incomplete_tail("Он работает в"), "Он работает");
+        assert_eq!(trim_incomplete_tail("Началось с"), "Началось");
+    }
+
+    #[test]
+    fn trailing_hyphen_from_stutter_is_trimmed() {
+        assert_eq!(trim_incomplete_tail("Переходим к ф-"), "Переходим к ф");
+        assert_eq!(trim_incomplete_tail("Разработчик, э…"), "Разработчик,");
+    }
+
+    #[test]
+    fn complete_sentence_is_kept() {
+        assert_eq!(
+            trim_incomplete_tail("Это финальная версия отчёта."),
+            "Это финальная версия отчёта."
+        );
+    }
+
+    #[test]
+    fn meaningful_last_word_is_never_dropped() {
+        assert_eq!(
+            trim_incomplete_tail("Положи книгу на стол"),
+            "Положи книгу на стол"
+        );
+    }
+
+    #[test]
+    fn chained_filler_tail_is_fully_trimmed() {
+        assert_eq!(trim_incomplete_tail("И вот ну"), "И вот".trim_end());
+    }
+
+    #[test]
+    fn empty_and_single_filler_inputs() {
+        assert_eq!(trim_incomplete_tail(""), "");
+        assert_eq!(trim_incomplete_tail("и"), "");
+        assert_eq!(trim_incomplete_tail("---"), "");
+    }
 
     // ── resample_to_16k ──────────────────────────────────────────────────────
 

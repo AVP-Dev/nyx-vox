@@ -580,52 +580,10 @@ pub async fn stop_recording(
         crate::utils::system_media_control(0);
     }
 
-    let audio_duration_secs = match mode.as_str() {
-        "deepgram" => dg_state
-            .lock()
-            .ok()
-            .map(|l| l.samples.len() as f32 / l.sample_rate.max(1) as f32)
-            .unwrap_or(0.0),
-        "whisper" => state
-            .lock()
-            .ok()
-            .map(|l| l.samples.len() as f32 / l.sample_rate.max(1) as f32)
-            .unwrap_or(0.0),
-        _ => ai_state
-            .lock()
-            .ok()
-            .map(|l| l.samples.len() as f32 / l.sample_rate.max(1) as f32)
-            .unwrap_or(0.0),
-    };
-
-    let has_streamed_preview = match streamed_text {
-        Some(ref st) => {
-            let t = st.trim();
-            let is_valid = !t.is_empty() && !t.starts_with("Ошибка") && !t.starts_with("Error");
-            if is_valid {
-                let word_count = t.split_whitespace().count();
-                // If the user recorded more than 5s of speech, verify streamed word density.
-                // If word density is suspiciously low (stream throttled/frozen mid-speech),
-                // fallback to authoritative batch STT on the full audio buffer.
-                let is_complete = if audio_duration_secs > 5.0 {
-                    (word_count as f32) >= (audio_duration_secs * 0.7)
-                } else {
-                    true
-                };
-                if !is_complete {
-                    log::warn!(
-                        "stop_recording: stream appears incomplete (duration: {:.1}s, words: {}), running authoritative batch STT",
-                        audio_duration_secs, word_count
-                    );
-                }
-                is_complete
-            } else {
-                false
-            }
-        }
-        None => false,
-    };
-
+    // The streamed preview is treated as PREVIEW ONLY: it is used exclusively as a
+    // fallback when the authoritative batch/stream final result is empty. A live
+    // preview lags the last interim tick by up to one polling cadence, so trusting
+    // it as the final result truncated sentences mid-word (provider-dependent).
     let batch_result = if is_provider_realtime_mode(&mode) {
         let realtime = finish_provider_stream(&cloud_stt_task, &recording_flag.0).await;
         let result = if mode == "elevenlabs" {
@@ -675,29 +633,6 @@ pub async fn stop_recording(
             transcribe_nvidia_batch(&app, &ai_state, &api_key, &function_id, threshold, gain).await;
         clear_cloud_audio(&ai_state)?;
         result?
-    } else if has_streamed_preview {
-        log::info!(
-            "stop_recording: Single-Pass instant finish using live streamed preview text directly (mode: {})",
-            mode
-        );
-        recording_flag.0.store(false, Ordering::SeqCst);
-        if let Ok(mut lock) = state.lock() {
-            lock.samples.clear();
-            lock.committed_samples_len = 0;
-            lock.committed_text.clear();
-            lock.overlap_samples.clear();
-        }
-        if let Ok(mut lock) = dg_state.lock() {
-            lock.samples.clear();
-        }
-        if let Ok(mut lock) = ai_state.lock() {
-            lock.samples.clear();
-        }
-        streamed_text
-            .as_deref()
-            .unwrap_or_default()
-            .trim()
-            .to_string()
     } else if mode == "whisper" {
         whisper::stop_recording(
             &app,
@@ -785,18 +720,20 @@ pub async fn stop_recording(
         }
     };
 
-    // If batch STT returned empty or silence, fallback to live streamed text if available
+    // If the authoritative result is empty or errored, fall back to the live
+    // preview. The preview can freeze mid-utterance, so its tail (trailing
+    // prepositions/conjunctions the user did not finish saying) is trimmed.
     let result = if batch_result.trim().is_empty() {
-        if let Some(ref st) = streamed_text {
+        if let Some(st) = streamed_text.as_deref() {
             let trimmed = st.trim();
             if !trimmed.is_empty()
                 && !trimmed.starts_with("Ошибка")
                 && !trimmed.starts_with("Error")
             {
                 log::info!(
-                    "stop_recording: batch STT returned empty, falling back to streamed preview"
+                    "stop_recording: authoritative result empty, falling back to streamed preview"
                 );
-                trimmed.to_string()
+                crate::utils::trim_incomplete_tail(trimmed)
             } else {
                 batch_result
             }
