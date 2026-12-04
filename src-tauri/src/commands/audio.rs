@@ -140,6 +140,24 @@ fn is_provider_realtime_mode(mode: &str) -> bool {
     matches!(mode, "elevenlabs" | "azure_speech" | "speechmatics")
 }
 
+/// Single language-config layer: one table for every engine instead of
+/// duplicated match blocks in start/stop that had already drifted (the stop
+/// map contained a dead `"speechmatics" => "ru"` entry the realtime path never
+/// reads). Values:
+/// - `auto`  — engine auto-detect (Whisper, Groq: `language` omitted),
+/// - `mixed` — engines that take a bilingual RU/EN prompt (Gemini, GigaChat),
+/// - `multi` — multilingual code-switching modes (Deepgram),
+/// - realtime providers configure language inside their session setup and
+///   ignore this value (Speechmatics uses melia-1 + ru/en hints,
+///   ElevenLabs/Azure auto-detect).
+fn stt_language(mode: &str) -> &'static str {
+    match mode {
+        "deepgram" => "multi",
+        "whisper" | "groq" => "auto",
+        _ => "mixed",
+    }
+}
+
 fn provider_name(mode: &str) -> &'static str {
     match mode {
         "elevenlabs" => "ElevenLabs",
@@ -382,14 +400,7 @@ pub async fn start_recording(
         }
     }
 
-    let lang = match final_mode.as_str() {
-        "deepgram" => "multi",
-        "whisper" => "auto",
-        "groq" => "auto",
-        "gemini" => "mixed",
-        "gigachat" => "mixed",
-        _ => "mixed",
-    };
+    let lang = stt_language(&final_mode);
 
     if final_mode == "deepgram" {
         let key = api_keys
@@ -562,15 +573,7 @@ pub async fn stop_recording(
     let model_type = *whisper_model.0.lock().map_err(|e| e.to_string())?;
     log::debug!("stop_recording: mode={}, model_type={:?}", mode, model_type);
 
-    let lang = match mode.as_str() {
-        "deepgram" => "multi",
-        "whisper" => "auto",
-        "groq" => "auto",
-        "gemini" => "mixed",
-        "gigachat" => "mixed",
-        "speechmatics" => "ru",
-        _ => "mixed",
-    };
+    let lang = stt_language(&mode);
 
     let threshold = *noise_gate.0.lock().map_err(|e| e.to_string())?;
     let gain = *audio_gain.0.lock().map_err(|e| e.to_string())?;
@@ -1196,6 +1199,22 @@ pub async fn reset_accessibility_permissions(app: AppHandle) -> Result<(), Strin
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    // ── stt_language (single language-config layer) ─────────────────────────
+
+    #[test]
+    fn language_table_covers_every_engine() {
+        assert_eq!(stt_language("deepgram"), "multi");
+        assert_eq!(stt_language("whisper"), "auto");
+        assert_eq!(stt_language("groq"), "auto");
+        assert_eq!(stt_language("gemini"), "mixed");
+        assert_eq!(stt_language("gigachat"), "mixed");
+        // Realtime providers ignore the value but must stay stable, not "ru".
+        assert_eq!(stt_language("elevenlabs"), "mixed");
+        assert_eq!(stt_language("azure_speech"), "mixed");
+        assert_eq!(stt_language("speechmatics"), "mixed");
+        assert_eq!(stt_language("nvidia"), "mixed");
+    }
 
     // ── resolve_stt_mode (BE-5) ─────────────────────────────────────────────
 
