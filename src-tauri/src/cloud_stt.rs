@@ -22,6 +22,9 @@ pub async fn pipe_audio_chunks(
 ) -> Result<(), String> {
     let mut copied_len = 0usize;
     let mut stopped_empty_ticks = 0u8;
+    // Phase-continuous resampling: resampling each delta independently produced
+    // a phase jump at every 80 ms boundary in the audio sent to the provider.
+    let mut resampler = crate::utils::StreamingResampler::new(0, 16_000);
 
     loop {
         let (delta, sample_rate) = {
@@ -47,7 +50,10 @@ pub async fn pipe_audio_chunks(
         }
 
         stopped_empty_ticks = 0;
-        let resampled = crate::utils::resample_to_16k(&delta, sample_rate, 16_000);
+        if resampler.from_rate() == 0 {
+            resampler = crate::utils::StreamingResampler::new(sample_rate, 16_000);
+        }
+        let resampled = resampler.process(&delta);
         let pcm = crate::utils::samples_to_i16_pcm(&resampled);
 
         sender

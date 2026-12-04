@@ -120,6 +120,84 @@ pub fn resample_to_16k(samples: &[f32], from_rate: u32, to_rate: u32) -> Vec<f32
     result
 }
 
+/// Stateless per-call resampling re-introduces a phase discontinuity at every
+/// delta boundary (each tick restarts at source index 0), which real-time
+/// providers receive as periodic waveform jumps. `StreamingResampler` keeps the
+/// fractional read cursor across ticks, producing one continuous output stream
+/// identical to resampling the full recording in a single pass.
+pub struct StreamingResampler {
+    from_rate: u32,
+    to_rate: u32,
+    /// Position in "samples since stream start" of the next output, relative
+    /// to the START of the current delta. Invariant: `0.0 <= phase < 1.0`
+    /// measured against the previous delta's last sample: `phase` is the
+    /// leftover distance beyond the samples consumed so far.
+    phase: f64,
+    /// Last sample of the previous delta: the left partner for an output
+    /// anchored on the current delta's first samples.
+    pending: Option<f32>,
+}
+
+impl StreamingResampler {
+    pub fn new(from_rate: u32, to_rate: u32) -> Self {
+        Self {
+            from_rate,
+            to_rate,
+            phase: 0.0,
+            pending: None,
+        }
+    }
+
+    pub fn from_rate(&self) -> u32 {
+        self.from_rate
+    }
+
+    /// Resamples one delta and advances the internal phase. Output equals
+    /// `resample_to_16k` on the concatenation of all deltas.
+    pub fn process(&mut self, samples: &[f32]) -> Vec<f32> {
+        if samples.is_empty() || self.from_rate == 0 || self.to_rate == 0 {
+            return Vec::new();
+        }
+        if self.from_rate == self.to_rate {
+            return samples.to_vec();
+        }
+        let ratio = self.from_rate as f64 / self.to_rate as f64;
+        // Extended view: [pending, samples...] = extended[0..=len]. Output i of
+        // the whole stream sits at extended index `phase + i*ratio`; it needs
+        // partners `floor(idx)` and `floor(idx)+1` inside the extended window.
+        let mut pos = self.phase;
+        let mut result = Vec::with_capacity((samples.len() as f64 / ratio) as usize);
+        loop {
+            let idx = pos as i64; // index in extended space
+            let frac = pos - idx as f64;
+            let left = if idx < 0 {
+                match self.pending {
+                    Some(p) if idx == -1 => p,
+                    _ => break,
+                }
+            } else {
+                match samples.get(idx as usize) {
+                    Some(&s) => s,
+                    None => break,
+                }
+            };
+            let right = if idx + 1 < 0 {
+                break;
+            } else {
+                match samples.get((idx + 1) as usize) {
+                    Some(&s) => s,
+                    None => break,
+                }
+            };
+            result.push((left as f64 + (right - left) as f64 * frac) as f32);
+            pos += ratio;
+        }
+        self.phase = pos - samples.len() as f64;
+        self.pending = samples.last().copied();
+        result
+    }
+}
+
 /// Copies only the samples appended since `*copied_len` and advances the cursor.
 ///
 /// The interim STT workers used to clone the ENTIRE recording buffer while holding
@@ -1275,6 +1353,51 @@ mod tests {
         assert_eq!(trim_incomplete_tail(""), "");
         assert_eq!(trim_incomplete_tail("и"), "");
         assert_eq!(trim_incomplete_tail("---"), "");
+    }
+
+    // ── StreamingResampler ───────────────────────────────────────────────────
+
+    #[test]
+    fn streaming_resampler_matches_single_pass() {
+        // 48 kHz sine, split into arbitrary 80 ms deltas.
+        let rate = 48_000;
+        let input: Vec<f32> = (0..rate * 2)
+            .map(|i| (i as f32 * 0.05).sin() * 0.5)
+            .collect();
+        let single_pass = resample_to_16k(&input, rate, 16_000);
+
+        let mut stream = StreamingResampler::new(rate, 16_000);
+        let mut streamed: Vec<f32> = Vec::new();
+        for delta in input.chunks((rate / 12) as usize) {
+            streamed.extend_from_slice(&stream.process(delta));
+        }
+        assert_eq!(streamed.len(), single_pass.len());
+        let max_diff = streamed
+            .iter()
+            .zip(single_pass.iter())
+            .map(|(a, b)| (a - b).abs())
+            .fold(0.0_f32, f32::max);
+        assert!(
+            max_diff < 1.0 / 32768.0,
+            "streamed resample diverged from single pass: {max_diff}"
+        );
+    }
+
+    #[test]
+    fn streaming_resampler_same_rate_passthrough() {
+        let mut stream = StreamingResampler::new(16_000, 16_000);
+        assert_eq!(stream.process(&[0.1, 0.2, 0.3]), vec![0.1, 0.2, 0.3]);
+    }
+
+    #[test]
+    fn streaming_resampler_empty_delta_keeps_phase() {
+        let mut stream = StreamingResampler::new(48_000, 16_000);
+        let out = stream.process(&[0.0; 480]);
+        assert!(!out.is_empty());
+        let out_empty = stream.process(&[]);
+        assert!(out_empty.is_empty());
+        let out_next = stream.process(&[0.5; 480]);
+        assert!(!out_next.is_empty());
     }
 
     // ── resample_to_16k ──────────────────────────────────────────────────────

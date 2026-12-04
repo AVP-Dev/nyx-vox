@@ -429,6 +429,9 @@ async fn try_websocket_stream<R: Runtime>(
     });
 
     let mut sent_samples = 0usize;
+    // Phase-continuous resampling: per-delta resampling inserted a phase jump
+    // at every 120 ms boundary in the WebSocket audio stream.
+    let mut resampler = crate::utils::StreamingResampler::new(0, 16_000);
     while flag_cpal.load(Ordering::SeqCst) {
         tokio::time::sleep(std::time::Duration::from_millis(120)).await;
 
@@ -444,7 +447,10 @@ async fn try_websocket_stream<R: Runtime>(
         };
 
         if sample_rate > 0 && !new_slice.is_empty() {
-            let resampled = crate::utils::resample_to_16k(&new_slice, sample_rate, 16000);
+            if resampler.from_rate() == 0 {
+                resampler = crate::utils::StreamingResampler::new(sample_rate, 16_000);
+            }
+            let resampled = resampler.process(&new_slice);
             let pcm_bytes = crate::utils::samples_to_i16_pcm(&resampled);
             if !pcm_bytes.is_empty() && write.send(Message::Binary(pcm_bytes)).await.is_err() {
                 break;
