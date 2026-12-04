@@ -153,12 +153,19 @@ async fn await_end<R: Runtime>(
     loop {
         let remaining = deadline.saturating_duration_since(tokio::time::Instant::now());
         if remaining.is_zero() {
-            return Err("Speechmatics final transcript timed out".to_string());
+            // Same fallback contract as ElevenLabs: a late EndOfTranscript must
+            // not destroy the whole recording — return what was committed.
+            log::warn!("Speechmatics final transcript timed out, using accumulated transcript");
+            return Ok(());
         }
         let event = timeout(remaining, cloud_stt::next_json(socket, "Speechmatics"))
             .await
-            .map_err(|_| "Speechmatics final transcript timed out".to_string())??
-            .ok_or_else(|| "Speechmatics closed before EndOfTranscript".to_string())?;
+            .map_err(|_| "Speechmatics final transcript timed out".to_string())?
+            // Socket closed before EndOfTranscript: keep what was committed.
+            .unwrap_or(None);
+        let Some(event) = event else {
+            return Ok(());
+        };
         if event.get("message").and_then(Value::as_str) == Some("EndOfTranscript") {
             return Ok(());
         }

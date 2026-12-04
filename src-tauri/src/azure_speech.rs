@@ -211,12 +211,19 @@ async fn await_completed<R: Runtime>(
     loop {
         let remaining = deadline.saturating_duration_since(tokio::time::Instant::now());
         if remaining.is_zero() {
-            return Err("Azure Speech final transcription timed out".to_string());
+            // Same fallback contract as ElevenLabs: a late commit must not
+            // destroy the whole recording — return what was already committed.
+            log::warn!("Azure Speech final transcription timed out, using accumulated transcript");
+            return Ok(());
         }
         let event = timeout(remaining, cloud_stt::next_json(socket, "Azure Speech"))
             .await
-            .map_err(|_| "Azure Speech final transcription timed out".to_string())??
-            .ok_or_else(|| "Azure Speech closed before transcription.completed".to_string())?;
+            .map_err(|_| "Azure Speech final transcription timed out".to_string())?
+            // Socket closed before the commit: keep what was committed so far.
+            .unwrap_or(None);
+        let Some(event) = event else {
+            return Ok(());
+        };
         let completed = event.get("type").and_then(Value::as_str)
             == Some("conversation.item.input_audio_transcription.completed");
         apply_event(app, &event, transcript, segment_delta)?;

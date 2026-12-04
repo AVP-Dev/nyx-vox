@@ -114,7 +114,14 @@ fn resolve_stt_mode(
 ) -> SttModeDecision {
     let is_cloud = matches!(
         requested,
-        "deepgram" | "groq" | "elevenlabs" | "azure_speech" | "speechmatics" | "nvidia"
+        "deepgram"
+            | "groq"
+            | "gemini"
+            | "gigachat"
+            | "elevenlabs"
+            | "azure_speech"
+            | "speechmatics"
+            | "nvidia"
     );
     if !is_cloud || online {
         return SttModeDecision::AsSelected;
@@ -1255,15 +1262,25 @@ mod tests {
                 resolve_stt_mode("whisper", false, model_available),
                 SttModeDecision::AsSelected
             );
-            assert_eq!(
-                resolve_stt_mode("gemini", false, model_available),
-                SttModeDecision::AsSelected
-            );
-            assert_eq!(
-                resolve_stt_mode("gigachat", false, model_available),
-                SttModeDecision::AsSelected
-            );
         }
+    }
+
+    /// Gemini and GigaChat are cloud engines too: offline they must fall back
+    /// to local Whisper instead of failing the recording on a dead HTTP call.
+    #[test]
+    fn gemini_and_gigachat_fall_back_offline() {
+        assert_eq!(
+            resolve_stt_mode("gemini", false, true),
+            SttModeDecision::OfflineFallback
+        );
+        assert_eq!(
+            resolve_stt_mode("gigachat", false, true),
+            SttModeDecision::OfflineFallback
+        );
+        assert_eq!(
+            resolve_stt_mode("gemini", false, false),
+            SttModeDecision::Unavailable
+        );
     }
 
     #[test]
