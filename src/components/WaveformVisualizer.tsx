@@ -13,8 +13,8 @@ const STANDARD_BARS = [
 ] as const;
 
 const QUIET_HEIGHT = 2;
-const DISPLAY_NOISE_FLOOR = 0.008;
-const DISPLAY_PEAK = 0.06;
+const DISPLAY_NOISE_FLOOR = 0.003;
+const DISPLAY_PEAK = 0.025;
 const LEVEL_TIMEOUT_MS = 180;
 
 export function WaveformVisualizer({ isActive, compact = false, sttMode }: {

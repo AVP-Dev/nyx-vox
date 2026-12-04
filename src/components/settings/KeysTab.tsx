@@ -145,6 +145,7 @@ export const KeysTab: React.FC<KeysTabProps> = ({
     const [copied, setCopied] = React.useState<string | null>(null);
     const [openGuide, setOpenGuide] = React.useState<string | null>(null);
     const [openModels, setOpenModels] = React.useState<string | null>(null);
+    const [customSlots, setCustomSlots] = React.useState<Record<string, boolean>>({});
 
     const handleCopy = (text: string, id: string) => {
         navigator.clipboard.writeText(text);
@@ -308,7 +309,7 @@ export const KeysTab: React.FC<KeysTabProps> = ({
                                             {modelSlots.map(slotConfig => {
                                                 const currentVal = (customModels && customModels[slotConfig.slot]) || '';
                                                 const activeModel = currentVal || slotConfig.defaultModel;
-                                                const isCustom = !slotConfig.presets.includes(activeModel);
+                                                const isCustom = customSlots[slotConfig.slot] || (!slotConfig.presets.includes(activeModel) && currentVal !== '');
 
                                                 return (
                                                     <div key={slotConfig.slot} className="space-y-1.5">
@@ -334,7 +335,10 @@ export const KeysTab: React.FC<KeysTabProps> = ({
                                                                 value={isCustom ? '__custom__' : activeModel}
                                                                 onChange={(e) => {
                                                                     const val = e.target.value;
-                                                                    if (val !== '__custom__') {
+                                                                    if (val === '__custom__') {
+                                                                        setCustomSlots(prev => ({ ...prev, [slotConfig.slot]: true }));
+                                                                    } else {
+                                                                        setCustomSlots(prev => ({ ...prev, [slotConfig.slot]: false }));
                                                                         handleSetCustomModel?.(slotConfig.slot, val === slotConfig.defaultModel ? '' : val);
                                                                     }
                                                                 }}

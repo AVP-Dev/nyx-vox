@@ -11,8 +11,8 @@ afterEach(() => {
 });
 
 it.each([
-    { sttMode: 'whisper', compact: true, quiet: 0.004, speech: 0.045 },
-    { sttMode: 'groq', compact: false, quiet: 0.04, speech: 0.45 },
+    { sttMode: 'whisper', compact: true, quiet: 0.001, speech: 0.020 },
+    { sttMode: 'groq', compact: false, quiet: 0.01, speech: 0.20 },
 ])('flattens quiet bars and raises them with the $sttMode sound level', ({ sttMode, compact, quiet, speech }) => {
     vi.useFakeTimers();
     const dispose = vi.fn();
