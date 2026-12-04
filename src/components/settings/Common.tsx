@@ -1,10 +1,11 @@
 import React, { ComponentType } from 'react';
 
-export const Toggle = ({ checked, onChange }: { checked: boolean; onChange: (v: boolean) => void }) => (
+export const Toggle = ({ checked, onChange, disabled }: { checked: boolean; onChange: (v: boolean) => void; disabled?: boolean }) => (
     <button
         type="button"
         role="switch"
         aria-checked={checked}
+        disabled={disabled}
         onClick={() => onChange(!checked)}
         className={`w-10 h-6 rounded-full transition-all relative shrink-0 ${checked ? 'bg-accent-blue' : 'bg-surface-hover'}`}
     >
