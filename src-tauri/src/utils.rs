@@ -83,6 +83,12 @@ pub fn system_media_control(cmd: i32) {
     }
 }
 
+/// Tail padding every stop path waits before clearing the recording flag, so
+/// the capture callback can append the decay of the final word. All engines
+/// must use the same value: per-engine padding (0–150 ms) made the stop cut a
+/// different amount of speech depending on the selected STT provider.
+pub const AUDIO_TAIL_PADDING_MS: u64 = 150;
+
 /// Resamples to 16 kHz with linear interpolation.
 ///
 /// Guards a zero rate (BE-11): with `from_rate == 0` the ratio collapses to 0.0,

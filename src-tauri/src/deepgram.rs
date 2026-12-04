@@ -469,8 +469,12 @@ pub async fn stop_recording<R: Runtime>(
     threshold: f32,
     gain: f32,
 ) -> Result<String, String> {
-    // Small sleep to catch the last buffer segments
-    tokio::time::sleep(std::time::Duration::from_millis(60)).await;
+    // Small sleep to catch the last buffer segments — same padding as every
+    // other engine so the stop never cuts less (or more) audio per provider.
+    tokio::time::sleep(std::time::Duration::from_millis(
+        crate::utils::AUDIO_TAIL_PADDING_MS,
+    ))
+    .await;
     recording_flag.store(false, Ordering::SeqCst);
 
     let (samples, src_rate) = {

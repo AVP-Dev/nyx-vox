@@ -245,6 +245,12 @@ async fn finish_provider_stream(
     task: &CloudSttTask,
     recording_flag: &AtomicBool,
 ) -> Result<String, String> {
+    // Same tail padding as every other engine: realtime providers used to drop
+    // the flag instantly, cutting the decay of the final word.
+    tokio::time::sleep(std::time::Duration::from_millis(
+        crate::utils::AUDIO_TAIL_PADDING_MS,
+    ))
+    .await;
     recording_flag.store(false, Ordering::SeqCst);
     let handle = task
         .0
@@ -648,6 +654,10 @@ pub async fn stop_recording(
         cleanup?;
         result?
     } else if mode == "nvidia" {
+        tokio::time::sleep(std::time::Duration::from_millis(
+            crate::utils::AUDIO_TAIL_PADDING_MS,
+        ))
+        .await;
         recording_flag.0.store(false, Ordering::SeqCst);
         let api_key = api_keys
             .0
@@ -727,6 +737,10 @@ pub async fn stop_recording(
             .cloned()
             .flatten()
             .unwrap_or_default();
+        tokio::time::sleep(std::time::Duration::from_millis(
+            crate::utils::AUDIO_TAIL_PADDING_MS,
+        ))
+        .await;
         recording_flag.0.store(false, Ordering::SeqCst);
         let Some(wav) = ai_provider::take_recording_wav(&app, &ai_state, threshold, gain)? else {
             return Ok(String::new());

@@ -27,8 +27,6 @@ pub type SharedState = Arc<Mutex<RecordingState>>;
 
 // ── Constants ───────────────────────────────────────────────────────────────
 
-/// Audio-tail padding before killing the mic (ms). Prevents cutoff hallucination.
-const AUDIO_TAIL_PADDING_MS: u64 = 150;
 /// Minimum useful audio duration in seconds required by Acoustic Guard.
 const ACOUSTIC_GUARD_MIN_SECS: f32 = 0.350;
 /// Mic polling interval while recording (ms).
@@ -554,7 +552,10 @@ pub async fn stop_recording<R: Runtime>(
     gain: f32,
 ) -> Result<String, String> {
     // VAD FIX: Wait for audio tail padding (150-200ms) before stopping capture
-    tokio::time::sleep(std::time::Duration::from_millis(AUDIO_TAIL_PADDING_MS)).await;
+    tokio::time::sleep(std::time::Duration::from_millis(
+        crate::utils::AUDIO_TAIL_PADDING_MS,
+    ))
+    .await;
     recording_flag.store(false, Ordering::SeqCst);
 
     // Nuance 2: Wait if background worker is currently committing a chunk on Metal
