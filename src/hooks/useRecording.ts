@@ -118,8 +118,16 @@ export function useRecording(opts: UseRecordingOptions) {
         } catch (err) {
             if (err === 'ALREADY_IDLE') return;
             console.error('stop_recording failed:', err);
-            setAiStatus('');
-            setRecordingFailure(elevenLabsFailure(err) || 'generic');
+            // Don't show a generic failure if we already have usable text from
+            // interim streaming — the recognition itself succeeded, only the
+            // post-processing or paste step failed. Typed ElevenLabs errors
+            // still surface because they indicate a provider-side issue.
+            const currentText = useStore.getState().transcriptText;
+            const failure = elevenLabsFailure(err);
+            if (failure || !currentText || currentText.trim().length === 0) {
+                setAiStatus('');
+                setRecordingFailure(failure || 'generic');
+            }
             setPhase('result');
         } finally {
             setProcessing(false);

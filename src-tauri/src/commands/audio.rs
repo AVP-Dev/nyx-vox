@@ -159,7 +159,7 @@ fn is_provider_realtime_mode(mode: &str) -> bool {
 ///   ElevenLabs/Azure auto-detect).
 fn stt_language(mode: &str) -> &'static str {
     match mode {
-        "deepgram" => "multi",
+        "deepgram" | "speechmatics" => "multi",
         "whisper" | "groq" => "auto",
         _ => "mixed",
     }
@@ -1219,7 +1219,7 @@ mod tests {
         // Realtime providers ignore the value but must stay stable, not "ru".
         assert_eq!(stt_language("elevenlabs"), "mixed");
         assert_eq!(stt_language("azure_speech"), "mixed");
-        assert_eq!(stt_language("speechmatics"), "mixed");
+        assert_eq!(stt_language("speechmatics"), "multi");
         assert_eq!(stt_language("nvidia"), "mixed");
     }
 
