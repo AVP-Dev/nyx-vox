@@ -2,7 +2,11 @@
 
 > Auto-generated index. Each version links to its detailed release notes.
 
+## Unreleased
+
 - [v1.7.4](v1.7.4/release.md) — **Unified STT Pipeline**
+- [v1.7.3](v1.7.3/release.md) — **Launch at Login**
+
 ## Testing Builds
 
 | Version | Date | Focus | Release Notes |

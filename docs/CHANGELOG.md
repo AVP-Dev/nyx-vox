@@ -12,6 +12,12 @@
 
 [Detailed release notes](tags/v1.7.4/release.md)
 
+## 📅 Version 1.7.3 (Unreleased)
+
+- Added a setting to launch NYX Vox at sign-in on macOS and Windows. Enabled by default.
+
+[Detailed release notes](tags/v1.7.3/release.md)
+
 ## 📅 Version 1.7.2
 
 - Adjustable background noise gate defaults to `0.008`.
