@@ -50,7 +50,7 @@ pub async fn pipe_audio_chunks(
         }
 
         stopped_empty_ticks = 0;
-        if resampler.from_rate() == 0 {
+        if resampler.source_rate() == 0 {
             resampler = crate::utils::StreamingResampler::new(sample_rate, 16_000);
         }
         let resampled = resampler.process(&delta);

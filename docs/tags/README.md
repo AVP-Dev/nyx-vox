@@ -4,6 +4,7 @@ This directory contains detailed release notes for every version of NYX Vox.
 
 ## 🏷️ Versions
 
+- [v1.7.4](v1.7.4/release.md) — **Unified STT Pipeline** (unreleased)
 - [v1.7.2](v1.7.2/release.md) — **Dictation Reliability**
 - [v1.7.1](v1.7.1/release.md) — **Desktop Interface Refresh**
 - [v1.7.0](v1.7.0/release.md) — **Lower Idle Memory Use**

@@ -148,7 +148,7 @@ impl StreamingResampler {
         }
     }
 
-    pub fn from_rate(&self) -> u32 {
+    pub fn source_rate(&self) -> u32 {
         self.from_rate
     }
 

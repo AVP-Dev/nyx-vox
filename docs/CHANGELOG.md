@@ -4,6 +4,14 @@
 
 ---
 
+## 📅 Version 1.7.4 (Unreleased)
+
+- One dictation pipeline for every speech engine: the same stop timing, audio resampling, text normalization, language configuration and failure fallback regardless of the selected provider.
+- Stopped realtime previews from being used as the final transcript, eliminating provider-dependent mid-sentence truncation.
+- Azure Speech and Speechmatics now keep the recognized text when a final commit times out instead of losing the recording; Gemini and GigaChat fall back to offline Whisper without network.
+
+[Detailed release notes](tags/v1.7.4/release.md)
+
 ## 📅 Version 1.7.2
 
 - Adjustable background noise gate defaults to `0.008`.

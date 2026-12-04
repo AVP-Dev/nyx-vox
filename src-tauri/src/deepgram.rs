@@ -447,7 +447,7 @@ async fn try_websocket_stream<R: Runtime>(
         };
 
         if sample_rate > 0 && !new_slice.is_empty() {
-            if resampler.from_rate() == 0 {
+            if resampler.source_rate() == 0 {
                 resampler = crate::utils::StreamingResampler::new(sample_rate, 16_000);
             }
             let resampled = resampler.process(&new_slice);
