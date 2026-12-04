@@ -644,7 +644,6 @@ pub async fn stop_recording<R: Runtime>(
         .trim()
         .to_string();
 
-    Ok(crate::utils::strip_filler_phrases(
-        &crate::utils::clean_repetitive_phrases(&text),
-    ))
+    // Single normalization pass happens in stop_recording (prepare_transcript).
+    Ok(text)
 }

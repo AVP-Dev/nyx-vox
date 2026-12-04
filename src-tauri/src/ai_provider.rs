@@ -605,10 +605,11 @@ pub async fn stop_recording<R: Runtime>(
         "Groq STT raw response: {}",
         text.chars().take(200).collect::<String>()
     );
-    let cleaned = crate::utils::clean_repetitive_phrases(&text);
 
-    // Унифицируем ответ для фронтенда
-    let result = json!({ "content": cleaned });
+    // No provider-side cleanup here: transcript_text::prepare_transcript in
+    // stop_recording is the single normalization pass for every engine, so all
+    // providers go through identical post-processing exactly once.
+    let result = json!({ "content": text });
     Ok(result.to_string())
 }
 
@@ -715,8 +716,8 @@ pub async fn gemini_stop_recording<R: Runtime>(
         .as_str()
         .unwrap_or("")
         .to_string();
-    let cleaned = crate::utils::clean_repetitive_phrases(&text);
-    Ok(json!({ "content": cleaned }).to_string())
+    // Single normalization pass happens in stop_recording (prepare_transcript).
+    Ok(json!({ "content": text }).to_string())
 }
 
 // ── Groq Text Refinement (Formatting) ─────────────────────────────────────────

@@ -448,8 +448,7 @@ pub async fn transcribe<R: Runtime>(
             .as_str()
             .unwrap_or("")
             .to_string();
-        let cleaned = crate::utils::clean_repetitive_phrases(&text);
-        return Ok(json!({ "content": cleaned }).to_string());
+        return Ok(json!({ "content": text }).to_string());
     }
 
     let body_text = res.text().await.unwrap_or_default();
@@ -463,8 +462,8 @@ pub async fn transcribe<R: Runtime>(
         .as_str()
         .unwrap_or("")
         .to_string();
-    let cleaned = crate::utils::clean_repetitive_phrases(&text);
-    Ok(json!({ "content": cleaned }).to_string())
+    // Single normalization pass happens in stop_recording (prepare_transcript).
+    Ok(json!({ "content": text }).to_string())
 }
 
 #[cfg(test)]
